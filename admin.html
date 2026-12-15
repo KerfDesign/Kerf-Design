@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin commandes — Grav's Design by Kerf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+:root{
+  --bg:#F1D2B4; --surface:#FCEFE2; --ink:#1E1410; --muted:#5C4434; --line:#C9A07C;
+  --cut:#D0135A; --frame:#5B3A22;
+  --font-display:"Kaushan Script", cursive; --font-body:"Nunito", system-ui, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 60px}
+header{padding:20px 16px;border-bottom:1px solid var(--line)}
+header .inner{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--font-display);font-size:1.4rem;color:var(--ink);text-decoration:none}
+.logo span{color:var(--cut)}
+h1{font-family:var(--font-display);font-weight:400;font-size:1.9rem;margin:28px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:.92rem}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:#fff;min-height:44px}
+textarea{padding:10px 12px;min-height:60px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:700;border:1.5px solid var(--cut);background:var(--cut);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.small{min-height:38px;padding:0 14px;font-size:.88rem}
+.err{color:#8A1E1E;background:#F7DCDC;border:1px solid #E3A9A9;border-radius:10px;padding:10px 14px;margin-top:14px;font-size:.9rem}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 16px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;font-weight:600;font-size:.86rem;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:.92rem;vertical-align:top}
+th{background:var(--frame);color:#fff;font-weight:700}
+tr:last-child td{border-bottom:0}
+.numero{font-weight:800}
+.muted{color:var(--muted);font-size:.84rem}
+.desc{max-width:280px}
+.desc pre{white-space:pre-wrap;font-family:inherit;margin:0;font-size:.88rem;max-height:120px;overflow:auto}
+select.statut{font-weight:700}
+.rowbtn{display:flex;gap:8px;margin-top:8px;align-items:center}
+.saved{color:#1E7A46;font-size:.82rem;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.msgs{min-width:220px}
+.msgs summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.84rem}
+.msgs .thread{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:220px;overflow-y:auto}
+.msgs .bubble{max-width:90%;padding:6px 10px;border-radius:12px;font-size:.84rem;line-height:1.35;white-space:pre-wrap}
+.msgs .bubble.admin{align-self:flex-end;background:var(--cut);color:#fff;border-bottom-right-radius:4px}
+.msgs .bubble.client{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msgs .bubble .meta{display:block;font-size:.65rem;opacity:.7;margin-top:3px}
+.msgs .empty-msgs{color:var(--muted);font-size:.82rem}
+.msgs form{display:flex;gap:6px;margin-top:4px}
+.msgs textarea{min-height:38px;font-size:.86rem}
+.msgs .sendBtn{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:.84rem;flex:none}
+.msgs .merr{color:#8A1E1E;font-size:.78rem;margin-top:4px}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <a class="logo" href="index.html">Grav's Design <span>by Kerf</span> · admin</a>
+</div></header>
+
+<div class="wrap">
+  <div id="loginBox">
+    <h1>Panneau commandes</h1>
+    <div class="card">
+      <form id="loginForm">
+        <label for="email">E-mail (ton compte admin)</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <label for="pass">Mot de passe</label>
+        <input id="pass" type="password" autocomplete="current-password" required>
+        <div style="margin-top:18px"><button class="btn" type="submit">Se connecter</button></div>
+        <p class="err" id="err" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="topbar">
+      <h1 style="margin:0">Commandes</h1>
+      <button class="btn ghost small" id="logoutBtn">Se déconnecter</button>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="tableWrap" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<script>
+/* Même adresse de Worker que dans index.html / compte.html (stripeWorker, sans rien après). */
+const API_BASE = "https://gravsdesign-stripe.erwan-stephan1409.workers.dev";
+
+const $ = s => document.querySelector(s);
+const TOKEN_KEY = "gk_token";
+const getToken = () => localStorage.getItem(TOKEN_KEY);
+const setToken = t => t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+
+const STATUTS = [
+  {id:"recue",       label:"Reçue",                color:"#8A2C4F"},
+  {id:"fabrication", label:"En fabrication",        color:"#B97A45"},
+  {id:"prete",       label:"Prête (retrait/envoi)", color:"#2F6F4E"},
+  {id:"expediee",    label:"Expédiée",              color:"#2F6F4E"},
+  {id:"livree",      label:"Livrée / récupérée",    color:"#1E7A46"},
+  {id:"annulee",     label:"Annulée",               color:"#8A1E1E"},
+];
+const statutLabel = id => (STATUTS.find(s=>s.id===id)||{}).label || id;
+const eur = n => (Number(n)||0).toLocaleString("fr-FR", {style:"currency", currency:"EUR"});
+const dateFr = s => { try { return new Date(s.replace(" ","T")+"Z").toLocaleDateString("fr-FR", {day:"numeric", month:"short", year:"numeric"})+" "+new Date(s.replace(" ","T")+"Z").toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); } catch(e){ return s; } };
+
+async function api(path, opts={}){
+  if(!API_BASE) throw new Error("noapi");
+  const headers = {"Content-Type":"application/json", ...(opts.headers||{})};
+  const token = getToken();
+  if(token) headers["Authorization"] = "Bearer "+token;
+  const r = await fetch(API_BASE+path, {...opts, headers});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || "Erreur serveur");
+  return data;
+}
+
+let ORDERS = [];
+let FILTER = "tout";
+
+$("#loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const err=$("#err"); err.hidden=true;
+  if(!API_BASE){ err.textContent="L'espace client n'est pas encore activé sur ce site."; err.hidden=false; return; }
+  try{
+    const data = await api("/api/login", {method:"POST", body: JSON.stringify({email:$("#email").value.trim(), password:$("#pass").value})});
+    if(!data.user.admin){ err.textContent="Ce compte n'a pas les droits admin."; err.hidden=false; return; }
+    setToken(data.token);
+    await loadOrders();
+  }catch(ex){ err.textContent = ex.message; err.hidden=false; }
+});
+$("#logoutBtn").addEventListener("click", ()=>{ setToken(null); $("#panel").hidden=true; $("#loginBox").hidden=false; $("#loginForm").reset(); });
+
+function renderFilters(){
+  const counts = {tout: ORDERS.length};
+  STATUTS.forEach(s=>counts[s.id]=ORDERS.filter(o=>o.statut===s.id).length);
+  const chips = [{id:"tout", label:"Toutes"}, ...STATUTS];
+  $("#filters").innerHTML = chips.map(c=>`<button class="chip" data-f="${c.id}" aria-pressed="${FILTER===c.id}">${c.label||statutLabel(c.id)} (${counts[c.id]||0})</button>`).join("");
+  $("#filters").querySelectorAll(".chip").forEach(b=>b.addEventListener("click", ()=>{ FILTER=b.dataset.f; renderFilters(); renderTable(); }));
+}
+
+function renderTable(){
+  const list = FILTER==="tout" ? ORDERS : ORDERS.filter(o=>o.statut===FILTER);
+  if(!list.length){ $("#tableWrap").innerHTML = '<div class="empty">Aucune commande ici.</div>'; return; }
+  $("#tableWrap").innerHTML = `<table><thead><tr>
+    <th>Commande</th><th>Client</th><th>Détail</th><th>Montant</th><th>Statut</th><th>Messages</th>
+  </tr></thead><tbody>${list.map(o=>`
+    <tr data-id="${o.id}">
+      <td><div class="numero">${o.numero||"—"}</div><div class="muted">${dateFr(o.created_at)}</div><div class="muted">${o.mode_paiement||""}</div></td>
+      <td>${(o.nom||"").replace(/</g,"&lt;")}<div class="muted">${(o.email||"").replace(/</g,"&lt;")}</div><div class="muted">${(o.telephone||"").replace(/</g,"&lt;")}</div></td>
+      <td class="desc"><details><summary class="muted" style="cursor:pointer">voir</summary><pre>${(o.description||"").replace(/</g,"&lt;")}</pre></details></td>
+      <td>${eur(o.montant)}</td>
+      <td>
+        <select class="statut">${STATUTS.map(s=>`<option value="${s.id}" ${o.statut===s.id?"selected":""}>${s.label}</option>`).join("")}</select>
+        <textarea placeholder="Note pour le client (optionnel)">${(o.note||"").replace(/</g,"&lt;")}</textarea>
+        <div class="rowbtn"><button class="btn small save">Enregistrer</button><span class="saved" hidden>Enregistré ✓</span></div>
+      </td>
+      <td>
+        <details class="msgs" data-order="${o.id}">
+          <summary>Voir / répondre</summary>
+          <div class="thread"><div class="empty-msgs">Chargement…</div></div>
+          <form class="msgform">
+            <textarea placeholder="Répondre au client…" required></textarea>
+            <button class="sendBtn" type="submit">Envoyer</button>
+          </form>
+          <p class="merr" hidden></p>
+        </details>
+      </td>
+    </tr>`).join("")}</tbody></table>`;
+
+  $("#tableWrap").querySelectorAll("tr[data-id]").forEach(tr=>{
+    const id = tr.dataset.id;
+    tr.querySelector(".save").addEventListener("click", async ()=>{
+      const btn = tr.querySelector(".save"), saved = tr.querySelector(".saved");
+      const statut = tr.querySelector(".statut").value, note = tr.querySelector("textarea[placeholder^='Note']").value;
+      btn.disabled = true;
+      try{
+        await api(`/api/admin/orders/${id}`, {method:"PATCH", body: JSON.stringify({statut, note})});
+        const o = ORDERS.find(o=>String(o.id)===id); if(o){ o.statut=statut; o.note=note; }
+        saved.hidden=false; setTimeout(()=>saved.hidden=true, 2000);
+        renderFilters();
+      }catch(ex){ alert("Erreur : "+ex.message); }
+      btn.disabled=false;
+    });
+
+    const det = tr.querySelector("details.msgs");
+    let loaded = false;
+    det.addEventListener("toggle", async ()=>{
+      if(!det.open || loaded) return;
+      loaded = true;
+      await loadMessages(id, det.querySelector(".thread"));
+    });
+    det.querySelector("form").addEventListener("submit", async e=>{
+      e.preventDefault();
+      const ta = det.querySelector("textarea"), btn = det.querySelector(".sendBtn"), err = det.querySelector(".merr");
+      const text = ta.value.trim(); if(!text) return;
+      err.hidden = true; btn.disabled = true;
+      try{
+        await api(`/api/admin/orders/${id}/messages`, {method:"POST", body: JSON.stringify({body:text})});
+        ta.value = "";
+        await loadMessages(id, det.querySelector(".thread"));
+      }catch(ex){ err.textContent = ex.message; err.hidden = false; }
+      btn.disabled = false;
+    });
+  });
+}
+
+function renderMessages(container, messages){
+  if(!messages.length){ container.innerHTML = '<div class="empty-msgs">Aucun message pour l\'instant.</div>'; return; }
+  container.innerHTML = messages.map(m=>{
+    const when = (()=>{ try{ const d=new Date(m.created_at.replace(" ","T")+"Z"); return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return m.created_at; } })();
+    return `<div class="bubble ${m.sender}">${m.body.replace(/</g,"&lt;")}<span class="meta">${m.sender==="admin"?"Vous":"Client"} · ${when}</span></div>`;
+  }).join("");
+  container.scrollTop = container.scrollHeight;
+}
+
+async function loadMessages(orderId, container){
+  try{
+    const data = await api(`/api/admin/orders/${orderId}/messages`);
+    renderMessages(container, data.messages||[]);
+  }catch(ex){
+    container.innerHTML = `<div class="empty-msgs">Impossible de charger les messages (${ex.message}).</div>`;
+  }
+}
+
+async function loadOrders(){
+  try{
+    const me = await api("/api/me");
+    if(!me.user.admin) throw new Error("noadmin");
+    $("#loginBox").hidden=true; $("#panel").hidden=false;
+    const data = await api("/api/admin/orders");
+    ORDERS = data.orders||[];
+    renderFilters(); renderTable();
+  }catch(ex){
+    setToken(null);
+    $("#loginBox").hidden=false; $("#panel").hidden=true;
+  }
+}
+if(getToken()) loadOrders();
+</script>
+</body>
+</html>

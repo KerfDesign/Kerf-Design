@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon compte — Grav's Design by Kerf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+:root{
+  --bg:#F1D2B4; --surface:#FCEFE2; --ink:#1E1410; --muted:#5C4434; --line:#C9A07C;
+  --cut:#D0135A; --cut-ink:#FFFFFF; --frame:#5B3A22;
+  --font-display:"Kaushan Script", cursive; --font-body:"Nunito", system-ui, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16.5px;line-height:1.55;min-height:100vh}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 60px}
+header{padding:22px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb, var(--bg) 90%, transparent)}
+header .inner{max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:var(--font-display);font-size:1.5rem;text-decoration:none;color:var(--ink)}
+.logo span{color:var(--cut)}
+header a.back{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}
+h1{font-family:var(--font-display);font-weight:400;font-size:2.2rem;margin:34px 0 6px}
+p.lead{color:var(--muted);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 1px 2px rgba(60,30,10,.1)}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:700;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:.92rem}
+input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;background:#fff}
+input:focus-visible{outline:2px solid var(--cut);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:1.5px solid var(--ink);background:var(--cut);border-color:var(--cut);color:#fff;margin-top:18px}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.err{color:#8A1E1E;background:#F7DCDC;border:1px solid #E3A9A9;border-radius:10px;padding:10px 14px;margin-top:14px;font-size:.92rem}
+.hello{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.hello b{font-size:1.05rem}
+.logout{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;color:var(--muted)}
+.order{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.order .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.order .num{font-weight:800}
+.order .date{color:var(--muted);font-size:.85rem}
+.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700;color:#fff;white-space:nowrap}
+.order .amount{font-weight:800;margin-top:6px}
+.order details{margin-top:10px}
+.order summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.9rem}
+.order pre{white-space:pre-wrap;font-family:inherit;font-size:.92rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.order .note{margin-top:10px;background:#fff;border-left:3px solid var(--cut);padding:8px 12px;border-radius:6px;font-size:.92rem}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.msgs summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.9rem}
+.msgs .thread{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:280px;overflow-y:auto}
+.msgs .bubble{max-width:82%;padding:8px 12px;border-radius:14px;font-size:.9rem;line-height:1.4;white-space:pre-wrap}
+.msgs .bubble.client{align-self:flex-end;background:var(--cut);color:#fff;border-bottom-right-radius:4px}
+.msgs .bubble.admin{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msgs .bubble .meta{display:block;font-size:.68rem;opacity:.7;margin-top:4px}
+.msgs .empty-msgs{color:var(--muted);font-size:.85rem;padding:4px 0}
+.msgs form{display:flex;gap:8px;margin-top:4px;align-items:flex-end}
+.msgs textarea{flex:1;min-height:44px;max-height:120px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;background:#fff}
+.msgs .sendBtn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;flex:none}
+.msgs .sendBtn:disabled{opacity:.6}
+.msgs .merr{color:#8A1E1E;font-size:.82rem;margin-top:4px}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <a class="logo" href="index.html">Grav's Design <span>by Kerf</span></a>
+  <a class="back" href="index.html">← Retour au site</a>
+</div></header>
+
+<div class="wrap">
+  <h1>Mon compte</h1>
+  <p class="lead">Connectez-vous pour suivre l'avancement de vos commandes.</p>
+
+  <div id="authBox">
+    <div class="card">
+      <div class="tabs">
+        <button class="tab" id="tabLogin" aria-selected="true">Se connecter</button>
+        <button class="tab" id="tabRegister" aria-selected="false">Créer un compte</button>
+      </div>
+
+      <form id="loginForm">
+        <label for="lEmail">E-mail</label>
+        <input id="lEmail" type="email" autocomplete="email" required>
+        <label for="lPass">Mot de passe</label>
+        <input id="lPass" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit">Se connecter</button>
+        <p class="err" id="lErr" hidden></p>
+      </form>
+
+      <form id="registerForm" hidden>
+        <label for="rNom">Votre prénom</label>
+        <input id="rNom" type="text" autocomplete="name">
+        <label for="rEmail">E-mail</label>
+        <input id="rEmail" type="email" autocomplete="email" required>
+        <label for="rPass">Mot de passe (8 caractères minimum)</label>
+        <input id="rPass" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" type="submit">Créer mon compte</button>
+        <p class="err" id="rErr" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="accountBox" hidden>
+    <div class="hello">
+      <span>Bonjour, <b id="helloName"></b></span>
+      <button class="logout" id="logoutBtn">Se déconnecter</button>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<script>
+/* Adresse de ton Worker Cloudflare : la même que "stripeWorker" dans index.html,
+   sans rien après l'adresse (pas de /api/...). Laisser vide tant que l'espace
+   client n'est pas déployé. */
+const API_BASE = "https://gravsdesign-stripe.erwan-stephan1409.workers.dev";
+
+const $ = s => document.querySelector(s);
+const TOKEN_KEY = "gk_token";
+const getToken = () => localStorage.getItem(TOKEN_KEY);
+const setToken = t => t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+
+const STATUTS = {
+  recue:       { label: "Reçue",                         color: "#8A2C4F" },
+  fabrication: { label: "En fabrication",                 color: "#B97A45" },
+  prete:       { label: "Prête (retrait/envoi)",           color: "#2F6F4E" },
+  expediee:    { label: "Expédiée",                        color: "#2F6F4E" },
+  livree:      { label: "Livrée / récupérée",              color: "#1E7A46" },
+  annulee:     { label: "Annulée",                         color: "#8A1E1E" },
+};
+const eur = n => (Number(n)||0).toLocaleString("fr-FR", {style:"currency", currency:"EUR"});
+const dateFr = s => { try { return new Date(s.replace(" ","T")+"Z").toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}); } catch(e){ return s; } };
+
+function showTab(which){
+  $("#tabLogin").setAttribute("aria-selected", which==="login");
+  $("#tabRegister").setAttribute("aria-selected", which==="register");
+  $("#loginForm").hidden = which!=="login";
+  $("#registerForm").hidden = which!=="register";
+}
+$("#tabLogin").addEventListener("click", ()=>showTab("login"));
+$("#tabRegister").addEventListener("click", ()=>showTab("register"));
+
+async function api(path, opts={}){
+  if(!API_BASE) throw new Error("noapi");
+  const headers = {"Content-Type":"application/json", ...(opts.headers||{})};
+  const token = getToken();
+  if(token) headers["Authorization"] = "Bearer "+token;
+  const r = await fetch(API_BASE+path, {...opts, headers});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || "Erreur serveur");
+  return data;
+}
+
+$("#loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const err=$("#lErr"); err.hidden=true;
+  if(!API_BASE){ err.textContent="L'espace client n'est pas encore activé sur ce site."; err.hidden=false; return; }
+  try{
+    const data = await api("/api/login", {method:"POST", body: JSON.stringify({email:$("#lEmail").value.trim(), password:$("#lPass").value})});
+    setToken(data.token);
+    await loadAccount();
+  }catch(ex){ err.textContent = ex.message; err.hidden=false; }
+});
+
+$("#registerForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const err=$("#rErr"); err.hidden=true;
+  if(!API_BASE){ err.textContent="L'espace client n'est pas encore activé sur ce site."; err.hidden=false; return; }
+  try{
+    const data = await api("/api/register", {method:"POST", body: JSON.stringify({email:$("#rEmail").value.trim(), password:$("#rPass").value, nom:$("#rNom").value.trim()})});
+    setToken(data.token);
+    await loadAccount();
+  }catch(ex){ err.textContent = ex.message; err.hidden=false; }
+});
+
+$("#logoutBtn").addEventListener("click", ()=>{
+  setToken(null);
+  $("#authBox").hidden=false; $("#accountBox").hidden=true;
+  showTab("login"); $("#loginForm").reset();
+});
+
+function renderOrders(orders){
+  if(!orders.length){ $("#ordersList").innerHTML = '<div class="empty">Vous n\'avez pas encore de commande suivie ici.</div>'; return; }
+  $("#ordersList").innerHTML = orders.map(o=>{
+    const st = STATUTS[o.statut] || {label:o.statut, color:"#5C4434"};
+    return `<div class="order">
+      <div class="top">
+        <div><div class="num">${o.numero||"—"}</div><div class="date">${dateFr(o.created_at)}</div></div>
+        <span class="badge" style="background:${st.color}">${st.label}</span>
+      </div>
+      <div class="amount">${eur(o.montant)}</div>
+      ${o.note ? `<div class="note">${o.note.replace(/</g,"&lt;")}</div>` : ""}
+      <details><summary>Voir le détail de la commande</summary><pre>${(o.description||"").replace(/</g,"&lt;")}</pre></details>
+      <details class="msgs" data-order="${o.id}">
+        <summary>Messages</summary>
+        <div class="thread"><div class="empty-msgs">Chargement…</div></div>
+        <form class="msgform">
+          <textarea placeholder="Écrire un message…" required></textarea>
+          <button class="sendBtn" type="submit">Envoyer</button>
+        </form>
+        <p class="merr" hidden></p>
+      </details>
+    </div>`;
+  }).join("");
+
+  $("#ordersList").querySelectorAll("details.msgs").forEach(det=>{
+    const orderId = det.dataset.order;
+    let loaded = false;
+    det.addEventListener("toggle", async ()=>{
+      if(!det.open || loaded) return;
+      loaded = true;
+      await loadMessages(orderId, det.querySelector(".thread"));
+    });
+    det.querySelector("form").addEventListener("submit", async e=>{
+      e.preventDefault();
+      const ta = det.querySelector("textarea"), btn = det.querySelector(".sendBtn"), err = det.querySelector(".merr");
+      const text = ta.value.trim(); if(!text) return;
+      err.hidden = true; btn.disabled = true;
+      try{
+        await api(`/api/orders/${orderId}/messages`, {method:"POST", body: JSON.stringify({body:text})});
+        ta.value = "";
+        await loadMessages(orderId, det.querySelector(".thread"));
+      }catch(ex){ err.textContent = ex.message; err.hidden = false; }
+      btn.disabled = false;
+    });
+  });
+}
+
+function renderMessages(container, messages){
+  if(!messages.length){ container.innerHTML = '<div class="empty-msgs">Aucun message pour l\'instant : écrivez-nous ci-dessous.</div>'; return; }
+  container.innerHTML = messages.map(m=>{
+    const when = (()=>{ try{ const d=new Date(m.created_at.replace(" ","T")+"Z"); return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return m.created_at; } })();
+    return `<div class="bubble ${m.sender}">${m.body.replace(/</g,"&lt;")}<span class="meta">${m.sender==="admin"?"Grav's Design":"Vous"} · ${when}</span></div>`;
+  }).join("");
+  container.scrollTop = container.scrollHeight;
+}
+
+async function loadMessages(orderId, container){
+  try{
+    const data = await api(`/api/orders/${orderId}/messages`);
+    renderMessages(container, data.messages||[]);
+  }catch(ex){
+    container.innerHTML = `<div class="empty-msgs">Impossible de charger les messages (${ex.message}).</div>`;
+  }
+}
+
+async function loadAccount(){
+  try{
+    const me = await api("/api/me");
+    $("#authBox").hidden=true; $("#accountBox").hidden=false;
+    $("#helloName").textContent = me.user.nom || me.user.email;
+    const data = await api("/api/orders");
+    renderOrders(data.orders||[]);
+  }catch(ex){
+    setToken(null);
+    $("#authBox").hidden=false; $("#accountBox").hidden=true;
+  }
+}
+if(getToken()) loadAccount();
+</script>
+</body>
+</html>
