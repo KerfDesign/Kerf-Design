@@ -2415,21 +2415,8 @@ if (merci==="commande"){ cart=[]; save(); renderAll(); $("#recapHint").innerHTML
 if (merci==="paye"){
   const pending=localStorage.getItem("gkPendingOrder");
   cart=[]; save(); renderAll(); $("#orderForm")?.reset?.(); renderShip();
-  if (pending){
-    try{
-      const o=JSON.parse(pending);
-      formSubmitPost("✅ PAYÉE PAR CARTE — "+SHOP.nom+" — "+o.nom,
-        {nom:o.nom, email:o.mail, _replyto:o.mail,
-          _autoresponse:`Bonjour ${o.nom.split(" ")[0]},\n\nNous confirmons la réception de votre paiement par carte chez ${SHOP.nom}. Voici le récapitulatif de votre commande :\n\n${o.txt}\n\nTotal réglé : ${eur(o.total)}\n\nNous préparons votre commande dès maintenant.\n\nUne question d'ici là ? Contactez-nous directement : ${SHOP.email} · ${SHOP.tel}\n\nMerci de votre confiance !\n${SHOP.nom}`,
-          telephone:o.tel, total:eur(o.total), commande:"PAIEMENT REÇU PAR CARTE BANCAIRE (Stripe).\n\n"+o.txt},
-        [], "commande");
-    }catch(e){
-      $("#recapHint").hidden=false; $("#recapHint").innerHTML="<b style=\"color:var(--ink)\">Paiement reçu, merci !</b><br>Nous préparons votre commande. Si vous ne recevez pas de confirmation de notre part sous 24 h, contactez-nous.";
-    }
-    localStorage.removeItem("gkPendingOrder");
-  } else {
-    $("#recapHint").hidden=false; $("#recapHint").innerHTML="<b style=\"color:var(--ink)\">Paiement reçu, merci !</b><br>Nous préparons votre commande.";
-  }
+  localStorage.removeItem("gkPendingOrder");
+  $("#recapHint").hidden=false; $("#recapHint").innerHTML="<b style=\"color:var(--ink)\">Paiement reçu, merci !</b><br>Nous préparons votre commande. Si vous ne recevez pas de confirmation par e-mail sous 24 h, contactez-nous.";
 }
 if (merci==="annule"){ $("#recapHint").hidden=false; $("#recapHint").innerHTML="Le paiement a été annulé : votre panier est toujours disponible, vous pouvez réessayer ou choisir le paiement en espèces au retrait."; localStorage.removeItem("gkPendingOrder"); }
 if (merci==="avis"){ $("#revForm").hidden=true; $("#revDone").hidden=false; $("#revText").hidden=true; $("#revCopy").hidden=true; $("#revDone .note").textContent="Merci pour votre avis ! Il apparaîtra sur le site après lecture."; }
