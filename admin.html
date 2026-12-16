@@ -113,6 +113,22 @@ const statutLabel = id => (STATUTS.find(s=>s.id===id)||{}).label || id;
 const eur = n => (Number(n)||0).toLocaleString("fr-FR", {style:"currency", currency:"EUR"});
 const dateFr = s => { try { return new Date(s.replace(" ","T")+"Z").toLocaleDateString("fr-FR", {day:"numeric", month:"short", year:"numeric"})+" "+new Date(s.replace(" ","T")+"Z").toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); } catch(e){ return s; } };
 
+/* Texte au format "Coller une commande" de l'Atelier Kerf-Design (copier/coller manuel,
+   car l'Atelier (artifact claude.ai) ne peut pas appeler directement ce site). */
+function atelierOrderText(o){
+  const moyen = /carte|stripe|cb/i.test(o.mode_paiement||"") ? "Stripe (CB)" : "Espèces";
+  const lignes = [
+    `Nom: ${o.nom||""}`,
+    `Email: ${o.email||""}`,
+    `Téléphone: ${o.telephone||""}`,
+    `Produit: Commande du site${o.numero?" "+o.numero:""} | ${(o.description||"").replace(/\n+/g," ")} | 1 x ${Number(o.montant)||0}`,
+    `Paiement: ${moyen}`,
+    `Payé: non`,
+  ];
+  if(o.note) lignes.push(`Note: ${o.note}`);
+  return lignes.join("\n");
+}
+
 async function api(path, opts={}){
   if(!API_BASE) throw new Error("noapi");
   const headers = {"Content-Type":"application/json", ...(opts.headers||{})};
@@ -155,7 +171,7 @@ function renderTable(){
     <th>Commande</th><th>Client</th><th>Détail</th><th>Montant</th><th>Statut</th><th>Messages</th>
   </tr></thead><tbody>${list.map(o=>`
     <tr data-id="${o.id}">
-      <td><div class="numero">${o.numero||"—"}</div><div class="muted">${dateFr(o.created_at)}</div><div class="muted">${o.mode_paiement||""}</div></td>
+      <td><div class="numero">${o.numero||"—"}</div><div class="muted">${dateFr(o.created_at)}</div><div class="muted">${o.mode_paiement||""}</div><button type="button" class="btn small copyatelier" data-id="${o.id}">Copier pour l'Atelier</button></td>
       <td>${(o.nom||"").replace(/</g,"&lt;")}<div class="muted">${(o.email||"").replace(/</g,"&lt;")}</div><div class="muted">${(o.telephone||"").replace(/</g,"&lt;")}</div></td>
       <td class="desc"><details><summary class="muted" style="cursor:pointer">voir</summary><pre>${(o.description||"").replace(/</g,"&lt;")}</pre></details></td>
       <td>${eur(o.montant)}</td>
@@ -179,6 +195,15 @@ function renderTable(){
 
   $("#tableWrap").querySelectorAll("tr[data-id]").forEach(tr=>{
     const id = tr.dataset.id;
+    const copyBtn = tr.querySelector(".copyatelier");
+    copyBtn.addEventListener("click", async ()=>{
+      const o = ORDERS.find(o=>String(o.id)===id); if(!o) return;
+      const text = atelierOrderText(o);
+      try{ await navigator.clipboard.writeText(text); }
+      catch(e){ window.prompt("Copie manuelle (Ctrl+C puis Entrée) :", text); return; }
+      const old = copyBtn.textContent; copyBtn.textContent = "Copié ✓";
+      setTimeout(()=>{ copyBtn.textContent = old; }, 2000);
+    });
     tr.querySelector(".save").addEventListener("click", async ()=>{
       const btn = tr.querySelector(".save"), saved = tr.querySelector(".saved");
       const statut = tr.querySelector(".statut").value, note = tr.querySelector("textarea[placeholder^='Note']").value;
