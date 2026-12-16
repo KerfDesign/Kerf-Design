@@ -116,15 +116,23 @@ const dateFr = s => { try { return new Date(s.replace(" ","T")+"Z").toLocaleDate
 /* Texte au format "Coller une commande" de l'Atelier Kerf-Design (copier/coller manuel,
    car l'Atelier (artifact claude.ai) ne peut pas appeler directement ce site). */
 function atelierOrderText(o){
-  const moyen = /carte|stripe|cb/i.test(o.mode_paiement||"") ? "Stripe (CB)" : "Espèces";
+  const mp = String(o.mode_paiement||"");
+  const moyen = /carte|stripe|cb/i.test(mp) ? "Stripe (CB)" : /espece|cash/i.test(mp) ? "Espèces" : (mp || "Espèces");
+  const desc = o.description||"";
+  const relaisM = desc.match(/Point relais\s*:\s*(.+)/i);
+  const domM = !relaisM && desc.match(/Adresse(?: de facturation)?\s*:\s*(.+)/i);
   const lignes = [
     `Nom: ${o.nom||""}`,
     `Email: ${o.email||""}`,
     `Téléphone: ${o.telephone||""}`,
-    `Produit: Commande du site${o.numero?" "+o.numero:""} | ${(o.description||"").replace(/\n+/g," ")} | 1 x ${Number(o.montant)||0}`,
+  ];
+  if(relaisM){ lignes.push(`Livraison: Point relais`, `Point relais: ${relaisM[1].trim()}`); }
+  else if(domM){ lignes.push(`Livraison: Domicile`, `Adresse: ${domM[1].trim()}`); }
+  lignes.push(
+    `Produit: Commande du site${o.numero?" "+o.numero:""} | ${desc.replace(/\n+/g," / ")} | 1 x ${Number(o.montant)||0}`,
     `Paiement: ${moyen}`,
     `Payé: non`,
-  ];
+  );
   if(o.note) lignes.push(`Note: ${o.note}`);
   return lignes.join("\n");
 }
