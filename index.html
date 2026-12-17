@@ -668,21 +668,26 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
         <div class="lotnote" style="margin-bottom:20px"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l3 6 6.5.9-4.7 4.6 1.1 6.5L14 18.8 8.1 22l1.1-6.5L4.5 10.9 11 10z" fill="none" stroke="var(--cut)" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <div><strong>Programme fidélité</strong><p class="note">Gardez le même numéro de téléphone ou e-mail à chaque commande : dès votre <b>10ᵉ commande</b>, un article à 7 € vous est offert !</p></div></div>
         <form class="f" id="orderForm" novalidate>
+          <p class="note" id="acctConnected" hidden style="margin:0">Connecté en tant que <b id="acctWho"></b> · <button type="button" id="acctLogout" style="background:none;border:0;text-decoration:underline;color:var(--cut);font-weight:700;cursor:pointer;padding:0;font:inherit">se déconnecter</button></p>
+          <div class="acctbox" id="acctBox" style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px">
+            <div id="acctIntro">
+              <div class="faces" id="acctTabs" role="group" aria-label="Votre compte">
+                <button type="button" data-acct="new" aria-pressed="true">Nouveau client</button>
+                <button type="button" data-acct="login" aria-pressed="false">J'ai déjà un compte</button>
+              </div>
+              <p class="note" id="acctNote" style="margin:8px 0 0">Créez votre compte pour suivre l'avancement de votre commande (statut, messages).</p>
+            </div>
+            <div><label for="fMail">E-mail <span style="font-weight:400;color:var(--muted)">(pour échanger et recevoir votre facture)</span></label><input id="fMail" type="email" autocomplete="email" required placeholder="ex. marie.dupont@email.fr"></div>
+            <div id="acctPassWrap">
+              <label for="fPass">Mot de passe <small id="acctPassHelp">(8 caractères minimum)</small></label><input id="fPass" type="password" autocomplete="new-password">
+              <button type="button" class="btn ghost" id="acctLoginBtn" hidden style="margin-top:10px;width:auto;min-height:40px;padding:0 20px">Se connecter</button>
+              <p class="err" id="acctErr" hidden style="margin-top:8px"></p>
+            </div>
+          </div>
           <div class="two">
             <div><label for="fNom">Nom et prénom</label><input id="fNom" autocomplete="name" required></div>
             <div><label for="fTel">Téléphone</label><input id="fTel" type="tel" autocomplete="tel" required></div>
           </div>
-          <div><label for="fMail">E-mail <span style="font-weight:400;color:var(--muted)">(pour échanger et recevoir votre facture)</span></label><input id="fMail" type="email" autocomplete="email" required placeholder="ex. marie.dupont@email.fr"></div>
-          <div class="acctbox" id="acctBox" hidden style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px">
-            <div class="faces" id="acctTabs" role="group" aria-label="Votre compte">
-              <button type="button" data-acct="new" aria-pressed="true">Nouveau client</button>
-              <button type="button" data-acct="login" aria-pressed="false">J'ai déjà un compte</button>
-            </div>
-            <p class="note" id="acctNote" style="margin:0">Créez votre compte pour suivre l'avancement de votre commande (statut, messages).</p>
-            <div><label for="fPass">Mot de passe <small id="acctPassHelp">(8 caractères minimum)</small></label><input id="fPass" type="password" autocomplete="new-password"></div>
-            <p class="err" id="acctErr" hidden></p>
-          </div>
-          <p class="note" id="acctConnected" hidden style="margin:0">Connecté en tant que <b id="acctWho"></b> · <button type="button" id="acctLogout" style="background:none;border:0;text-decoration:underline;color:var(--cut);font-weight:700;cursor:pointer;padding:0;font:inherit">se déconnecter</button></p>
           <fieldset class="fact pro-fact">
             <legend>Qui commande ?</legend>
             <label class="pro"><input type="checkbox" id="fPro"> Je commande pour une entreprise ou une association</label>
@@ -2178,16 +2183,40 @@ async function gkApi(path, body){
   if(!r.ok) throw new Error(data.error||"Erreur serveur");
   return data;
 }
+function prefillFromAccount(){
+  if(!gkUser) return;
+  if(gkUser.nom && !$("#fNom").value.trim()) $("#fNom").value = gkUser.nom;
+  if(gkUser.email && !$("#fMail").value.trim()) $("#fMail").value = gkUser.email;
+}
 function renderAcct(){
-  if(!API_BASE){ $("#acctBox").hidden=true; $("#acctConnected").hidden=true; return; }
-  if(gkUser){ $("#acctBox").hidden=true; $("#acctConnected").hidden=false; $("#acctWho").textContent=gkUser.email; return; }
-  $("#acctBox").hidden=false; $("#acctConnected").hidden=true;
+  const active = !!API_BASE;
+  $("#acctIntro").hidden = !active || !!gkUser;
+  $("#acctPassWrap").hidden = !active || !!gkUser;
+  $("#acctConnected").hidden = !(active && gkUser);
+  if(!active || gkUser){
+    if(gkUser) $("#acctWho").textContent = gkUser.nom ? `${gkUser.nom} (${gkUser.email})` : gkUser.email;
+    return;
+  }
   document.querySelectorAll("#acctTabs [data-acct]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.acct===acctMode));
-  $("#acctNote").textContent = acctMode==="new" ? "Créez votre compte pour suivre l'avancement de votre commande (statut, messages)." : "Connectez-vous pour suivre l'avancement de votre commande (statut, messages).";
+  $("#acctNote").textContent = acctMode==="new" ? "Créez votre compte pour suivre l'avancement de votre commande (statut, messages)." : "Connectez-vous : vos coordonnées se rempliront automatiquement.";
   $("#acctPassHelp").textContent = acctMode==="new" ? "(8 caractères minimum)" : "";
   $("#fPass").autocomplete = acctMode==="new" ? "new-password" : "current-password";
+  $("#acctLoginBtn").hidden = acctMode!=="login";
 }
 $("#acctTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-acct]"); if(!b) return; acctMode=b.dataset.acct; $("#acctErr").hidden=true; renderAcct(); });
+$("#acctLoginBtn").addEventListener("click", async ()=>{
+  $("#acctErr").hidden = true;
+  const mail = $("#fMail").value.trim(), pass = $("#fPass").value;
+  if(!mail || !pass){ $("#acctErr").textContent = "Entrez votre e-mail et votre mot de passe pour vous connecter."; $("#acctErr").hidden=false; return; }
+  $("#acctLoginBtn").disabled = true;
+  try{
+    const data = await gkApi("/api/login", {email:mail, password:pass});
+    gkUser = data.user; gkSetToken(data.token);
+    prefillFromAccount(); renderAcct();
+    toast("Connecté : vos coordonnées ont été complétées.");
+  }catch(ex){ $("#acctErr").textContent = ex.message; $("#acctErr").hidden=false; }
+  $("#acctLoginBtn").disabled = false;
+});
 $("#acctLogout").addEventListener("click",()=>{ gkUser=null; gkSetToken(null); renderAcct(); });
 (async function gkCheckSession(){
   if(!API_BASE) return;
@@ -2195,7 +2224,7 @@ $("#acctLogout").addEventListener("click",()=>{ gkUser=null; gkSetToken(null); r
   try{
     const r = await fetch(API_BASE+"/api/me", {headers:{Authorization:"Bearer "+token}});
     const data = await r.json().catch(()=>({}));
-    if(r.ok && data.user) gkUser = data.user; else gkSetToken(null);
+    if(r.ok && data.user){ gkUser = data.user; prefillFromAccount(); } else gkSetToken(null);
   }catch(e){}
   renderAcct();
 })();
@@ -2232,7 +2261,7 @@ $("#orderForm").addEventListener("submit",async e=>{
     $("#acctErr").hidden=true;
     try{
       const data = acctMode==="new" ? await gkApi("/api/register",{email:mail,password:pass,nom}) : await gkApi("/api/login",{email:mail,password:pass});
-      gkUser = data.user; gkSetToken(data.token); renderAcct();
+      gkUser = data.user; gkSetToken(data.token); prefillFromAccount(); renderAcct();
     }catch(ex){
       if(acctMode==="new" && /existe déjà/.test(ex.message)){
         acctMode="login"; renderAcct();
