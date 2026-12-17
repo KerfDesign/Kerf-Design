@@ -756,6 +756,12 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
           <div id="relaisBox" hidden><label for="fRelais">Point relais choisi</label><input id="fRelais" placeholder="Nom, adresse ou numéro du point relais">
             <p class="note" style="margin-top:6px">Trouvez le point relais le plus proche sur <a href="https://www.mondialrelay.fr" target="_blank" rel="noopener">mondialrelay.fr</a>, puis recopiez son nom et son adresse ici.</p></div>
           <div id="adrBox" hidden><label for="fAdr">Adresse de livraison</label><textarea id="fAdr" autocomplete="street-address"></textarea></div>
+          <div id="fCadeauBox">
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-top:4px"><input type="checkbox" id="fCadeau" style="margin-top:3px;width:auto"> <span>🎁 C'est un cadeau à offrir <span class="note">(emballage cadeau, + 2,00 €)</span></span></label>
+            <div id="fCadeauAdrBox" hidden style="margin-top:8px">
+              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="fAutreAdr" style="margin-top:3px;width:auto"> <span>L'adresse de livraison est différente de mon adresse de facturation</span></label>
+            </div>
+          </div>
           <div class="giftbox" id="giftBox" hidden style="display:grid;gap:8px">
             <label for="fGiftCode">Carte cadeau ou code promo <small>(facultatif)</small></label>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -2183,8 +2189,11 @@ const mode = () => SHOP.livraison.find(m=>m.id===$("#fMode").value);
 function cartIsDigitalOnly(){ return cart.length>0 && cart.every(l=>l.giftcard); }
 function shipping(){
   const m=mode(), t=totals();
-  if (cartIsDigitalOnly()) return {m, prix:0, free:false, digital:true};
-  const free = SHOP.portOffert && t.total>=SHOP.portOffert; return {m, prix: free?0:m.prix, free: free&&m.prix>0};
+  const gift = $("#fCadeau")&&$("#fCadeau").checked ? 2 : 0;
+  if (cartIsDigitalOnly()) return {m, prix:0, free:false, digital:true, gift:0};
+  const free = SHOP.portOffert && t.total>=SHOP.portOffert;
+  const port = free?0:m.prix;
+  return {m, prix: port+gift, free: free&&m.prix>0, gift};
 }
 
 /* ===== carte cadeau / code promo appliqué à la commande ===== */
@@ -2214,14 +2223,22 @@ $("#fGiftCode")?.addEventListener("input", ()=>{ if(appliedGift) resetAppliedGif
 
 function renderShip(){
   const digital = cartIsDigitalOnly();
-  const m=mode();
+  const m=mode(), domicile = m.id==="domicile";
   $("#modeBox").hidden = digital; $("#modeDigitalBox").hidden = !digital;
-  $("#relaisBox").hidden = digital || m.id!=="relais"; $("#adrBox").hidden = digital || m.id!=="domicile";
+  $("#relaisBox").hidden = digital || m.id!=="relais";
+  $("#fCadeauBox").hidden = digital;
+  const cadeau = !digital && $("#fCadeau").checked;
+  $("#fCadeauAdrBox").hidden = !cadeau || !domicile;
+  const autreAdr = cadeau && domicile && $("#fAutreAdr").checked;
+  $("#adrBox").hidden = digital || !domicile || (cadeau && !autreAdr);
   const t=totals(), sh=shipping();
   const disc = giftDiscount(t.total+sh.prix);
-  const shipLine = digital ? `<div class="sum"><span>Livraison · par e-mail</span><span>gratuit</span></div>` : `<div class="sum"><span>Livraison · ${m.delai}</span><span>${sh.free?"offerte":sh.prix?eur(sh.prix):"gratuit"}</span></div>`;
+  const portPrix = sh.prix - sh.gift;
+  const shipLine = digital ? `<div class="sum"><span>Livraison · par e-mail</span><span>gratuit</span></div>` : `<div class="sum"><span>Livraison · ${m.delai}</span><span>${sh.free?"offerte":portPrix?eur(portPrix):"gratuit"}</span></div>`;
+  const giftLine = sh.gift ? `<div class="sum"><span>Emballage cadeau</span><span>${eur(sh.gift)}</span></div>` : "";
   $("#shipSum").innerHTML = cart.length ? `<div class="sum"><span>Articles</span><span>${eur(t.total)}</span></div>
     ${shipLine}
+    ${giftLine}
     ${disc?`<div class="sum save"><span>Carte cadeau (${appliedGift.code})</span><span>− ${eur(disc)}</span></div>`:""}
     <div class="sum total"><span>Total à payer</span><span>${eur(t.total+sh.prix-disc)}</span></div>
     ${!digital&&SHOP.portOffert&&!sh.free&&m.prix&&t.total<SHOP.portOffert?`<p class="note">Livraison offerte dès ${eur(SHOP.portOffert)} d'achat, plus que ${eur(SHOP.portOffert-t.total)}.</p>`:""}`
@@ -2229,6 +2246,8 @@ function renderShip(){
 }
 $("#faqShip").innerHTML = SHOP.livraison.map(m=>`${m.label} : ${m.prix?eur(m.prix):"gratuit"} (${m.delai})`).join(". ")+"."+(SHOP.portOffert?` Livraison offerte dès ${eur(SHOP.portOffert)} d'achat.`:"");
 $("#fMode").addEventListener("change",renderShip);
+$("#fCadeau").addEventListener("change",renderShip);
+$("#fAutreAdr").addEventListener("change",renderShip);
 
 /* ===== compte client (connexion / création à la commande) ===== */
 let gkUser = null, acctMode = "new";
@@ -2303,8 +2322,10 @@ $("#orderForm").addEventListener("submit",async e=>{
   if(!nom) problems.push("il manque votre nom");
   if(!tel) problems.push("il manque votre téléphone");
   const digital = cartIsDigitalOnly();
+  const cadeau = !digital && $("#fCadeau").checked;
+  const autreAdr = cadeau && m.id==="domicile" && $("#fAutreAdr").checked;
   if(!digital&&m.id==="relais"&&!$("#fRelais").value.trim()) problems.push("indiquez votre point relais");
-  if(!digital&&m.id==="domicile"&&!$("#fAdr").value.trim()) problems.push("il manque l'adresse de livraison");
+  if(!digital&&m.id==="domicile"&&(!cadeau||autreAdr)&&!$("#fAdr").value.trim()) problems.push("il manque l'adresse de livraison");
   const missing=cart.some(l=>{if(l.custom)return false;const p=byId(l.id);return p.perso&&!p.optional&&l.names.some(n=>!n.trim());});
   if(missing) problems.push("un prénom n'est pas rempli dans le panier");
   if(!$("#fCgv").checked) problems.push("cochez la case d'acceptation des CGV");
@@ -2336,9 +2357,11 @@ $("#orderForm").addEventListener("submit",async e=>{
     if(l.custom) return `- ${l.qty} × ${l.label} (${eur(l.price*l.qty)})\n    ${l.desc}`;
     const p=byId(l.id), n=l.names.filter(x=>x.trim()); if (p.swapYear) return `- ${l.qty} × ${p.name} (${eur(p.price*l.qty)})\n    En bas : `+l.names.map(x=>x.trim()?`prénom « ${x.trim()} »`:"année 2026").join(", ");
     return `- ${l.qty} × ${p.name} (${eur(p.price*l.qty)})${n.length?"\n    "+(p.multi?"Prénoms : ":"Prénom(s) : ")+n.join(", "):""}`;});
-  const where = digital ? "Livraison par e-mail (carte cadeau)" : m.id==="relais" ? `Point relais : ${$("#fRelais").value.trim()}` : m.id==="domicile" ? `Adresse : ${$("#fAdr").value.trim()}` : "Retrait en main propre";
+  const where = digital ? "Livraison par e-mail (carte cadeau)" : m.id==="relais" ? `Point relais : ${$("#fRelais").value.trim()}` : m.id==="domicile" ? (cadeau&&!autreAdr ? `Adresse (= facturation) : ${fRue}, ${fCp} ${fVille}` : `Adresse : ${$("#fAdr").value.trim()}`) : "Retrait en main propre";
+  const portPrix = sh.prix-(sh.gift||0);
   const txt=`Bonjour ${SHOP.nom} !\nJe souhaite commander :\n${lines.join("\n")}\n\n`+(t.savingBoules?`Remise lot de boules : −${eur(t.savingBoules)}\n`:"")+(t.savingDv?`Lot de 4 dessous de verre : −${eur(t.savingDv)}\n`:"")+(t.savingMp?`Lot de 3 marque-pages : −${eur(t.savingMp)}\n`:"")+(t.savingSapin?`Lot de 2 sapins 3D : −${eur(t.savingSapin)}\n`:"")+
-    `Livraison (${digital?"par e-mail":m.label}) : ${digital?"gratuit":sh.free?"offerte":sh.prix?eur(sh.prix):"gratuit"}\n`+(disc?`Carte cadeau (${appliedGift.code}) : −${eur(disc)}\n`:"")+`TOTAL : ${eur(t.total+sh.prix-disc)}\n\n`+
+    `Livraison (${digital?"par e-mail":m.label}) : ${digital?"gratuit":sh.free?"offerte":portPrix?eur(portPrix):"gratuit"}\n`+(sh.gift?`Emballage cadeau : ${eur(sh.gift)}\n`:"")+(disc?`Carte cadeau (${appliedGift.code}) : −${eur(disc)}\n`:"")+`TOTAL : ${eur(t.total+sh.prix-disc)}\n\n`+
+    (cadeau?"🎁 C'est un cadeau à offrir.\n":"")+
     `Nom : ${nom}\nTéléphone : ${tel}\nE-mail : ${mail}\n${pro?`Facturer à l'entreprise : ${soc}${siret?` (SIRET ${siret})`:""}${tva?`, TVA ${tva}`:""}\n`:""}Adresse de facturation : ${fRue}, ${fCp} ${fVille}\n${where}\n`+($("#fDate").value.trim()?`Pour : ${$("#fDate").value.trim()}\n`:"")+($("#fMsg").value.trim()?`Message : ${$("#fMsg").value.trim()}\n`:"")+
     (cart.some(l=>l.custom&&l.photo)?"Je vous envoie ma photo à la suite de ce message.\n":"")+`CGV acceptées le ${new Date().toLocaleDateString("fr-FR")} à ${new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} (objets personnalisés : pas de délai de rétractation).`;
   openRevue({txt,nom,tel,mail,m,sh,t,disc,giftCode:appliedGift?appliedGift.code:"",where,pro,soc,siret,tva,fact:`${fRue}, ${fCp} ${fVille}`,date:$("#fDate").value.trim(),msg:$("#fMsg").value.trim()});
@@ -2365,13 +2388,14 @@ function openRevue(o){
       const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download=`carte-cadeau-${l.giftCode}.png`; a.click();
     });
   });
-  const t=o.t, sh=o.sh, disc=o.disc||0;
+  const t=o.t, sh=o.sh, disc=o.disc||0, portPrix=sh.prix-(sh.gift||0);
   $("#rvSum").innerHTML=`<div class="sum"><span>Sous-total</span><span>${eur(t.sub)}</span></div>`+
     (t.savingBoules?`<div class="sum"><span>Remise lot de boules</span><span>− ${eur(t.savingBoules)}</span></div>`:"")+
     (t.savingDv?`<div class="sum"><span>Lot de 4 dessous de verre</span><span>− ${eur(t.savingDv)}</span></div>`:"")+
     (t.savingMp?`<div class="sum"><span>Lot de 3 marque-pages</span><span>− ${eur(t.savingMp)}</span></div>`:"")+
     (t.savingSapin?`<div class="sum"><span>Lot de 2 sapins 3D</span><span>− ${eur(t.savingSapin)}</span></div>`:"")+
-    `<div class="sum"><span>Livraison · ${sh.digital?"par e-mail":esc(o.m.label)}</span><span>${sh.digital?"gratuit":sh.free?"offerte":sh.prix?eur(sh.prix):"gratuit"}</span></div>`+
+    `<div class="sum"><span>Livraison · ${sh.digital?"par e-mail":esc(o.m.label)}</span><span>${sh.digital?"gratuit":sh.free?"offerte":portPrix?eur(portPrix):"gratuit"}</span></div>`+
+    (sh.gift?`<div class="sum"><span>Emballage cadeau</span><span>${eur(sh.gift)}</span></div>`:"")+
     (disc?`<div class="sum"><span>Carte cadeau (${esc(o.giftCode)})</span><span>− ${eur(disc)}</span></div>`:"")+
     `<div class="sum total"><span>Total à payer</span><span>${eur(t.total+sh.prix-disc)}</span></div>`;
   const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:"";
