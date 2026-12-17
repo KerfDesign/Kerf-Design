@@ -863,6 +863,19 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
     </div>
   </div>
 </dialog>
+<dialog class="guide bdlg" id="devisDlg" aria-labelledby="devisT" style="max-width:460px">
+  <form method="dialog" class="gclose"><button aria-label="Fermer">×</button></form>
+  <p class="gkick">Demande de devis</p>
+  <h2 id="devisT">Comment voulez-vous nous écrire ?</h2>
+  <p class="note" style="margin:0 0 14px">Le message est déjà prêt : choisissez votre application, il ne reste plus qu'à l'envoyer.</p>
+  <div style="display:grid;gap:10px">
+    <a class="btn primary" id="devisMailto" href="#">Mon application mail</a>
+    <a class="btn ghost" id="devisGmail" href="#" target="_blank" rel="noopener">Gmail (web)</a>
+    <a class="btn ghost" id="devisOutlook" href="#" target="_blank" rel="noopener">Outlook (web)</a>
+    <button type="button" class="btn ghost" id="devisCopy">Copier le message</button>
+  </div>
+  <p class="note" id="devisCopied" hidden style="margin-top:10px;text-align:center">Message copié : collez-le dans votre application (SMS, WhatsApp, mail…).</p>
+</dialog>
 <dialog class="guide bdlg" id="revueDlg" aria-labelledby="rvT">
   <form method="dialog" class="gclose"><button aria-label="Fermer">×</button></form>
   <p class="gkick">Dernière étape avant l'envoi</p>
@@ -2525,10 +2538,23 @@ renderFilters(); renderCatMenu(); renderAll(); renderReviews();
     complete: {sujet:"Devis mariage — Formule La Complète", corps:"Bonjour,\n\nJe souhaite un devis pour la formule « La Complète » (panneau de bienvenue + trépied, plan de table 50 × 70 cm, livre d'or, marque-places personnalisés assortis) pour mon mariage / ma cérémonie.\n\nDate de l'événement : \nNombre d'invités : \n\nMerci !"},
     surmesure: {sujet:"Devis mariage — Formule Sur-Mesure", corps:"Bonjour,\n\nJ'aimerais un devis pour une création sur-mesure pour mon mariage / ma cérémonie. Voici mon projet :\n\n\nDate de l'événement : \nNombre d'invités : \n\nMerci !"}
   };
+  function openDevis(formule){
+    const w = WED[formule]; if(!w) return;
+    const to = SHOP.email, body = `À : ${to}\nObjet : ${w.sujet}\n\n${w.corps}`;
+    $("#devisMailto").href = `mailto:${to}?subject=${encodeURIComponent(w.sujet)}&body=${encodeURIComponent(w.corps)}`;
+    $("#devisGmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(w.sujet)}&body=${encodeURIComponent(w.corps)}`;
+    $("#devisOutlook").href = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(w.sujet)}&body=${encodeURIComponent(w.corps)}`;
+    $("#devisCopied").hidden = true;
+    $("#devisCopy").onclick = async ()=>{
+      try{ await navigator.clipboard.writeText(body); $("#devisCopied").hidden = false; }
+      catch(e){ toast("Impossible de copier automatiquement : sélectionnez le texte à la main."); }
+    };
+    const d=$("#devisDlg"); if(d.showModal) d.showModal(); else d.setAttribute("open","");
+  }
   document.querySelectorAll(".wedbtn[data-formule]").forEach(a=>{
-    const w = WED[a.dataset.formule]; if(!w) return;
-    a.href = `mailto:${SHOP.email}?subject=${encodeURIComponent(w.sujet)}&body=${encodeURIComponent(w.corps)}`;
+    a.addEventListener("click", e=>{ e.preventDefault(); openDevis(a.dataset.formule); });
   });
+  $("#devisDlg").addEventListener("click",e=>{ if(e.target.id==="devisDlg") e.target.close(); });
 })();
 (function(){
   const pa=byId("plaque"), pb=byId("dv-centre");
