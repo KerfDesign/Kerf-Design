@@ -627,7 +627,7 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
               <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="var(--cut)" stroke-width="1.4"/><path d="M5.5 9.2l2.3 2.3 4.7-5" fill="none" stroke="var(--cut)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Marque-places personnalisés assortis<br><span class="note">1,80 €/pers. sous 60 invités · 1,50 €/pers. dès 60 invités</span></span></li>
             </ul>
             <p style="margin:auto 0 4px;font-weight:800">À partir de 160 € <span class="note" style="font-weight:400">(50 à 60 invités · 190 € pour 80)</span></p>
-            <button type="button" class="btn ghost wedbtn" data-formule="essentielle" style="width:auto;align-self:flex-start;min-height:40px;padding:0 20px">Demander un devis</button>
+            <a class="btn ghost wedbtn" data-formule="essentielle" style="width:auto;align-self:flex-start;min-height:40px;padding:0 20px" href="#">Demander un devis</a>
           </div>
         </div>
         <div class="card evcard">
@@ -641,7 +641,7 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
               <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="var(--cut)" stroke-width="1.4"/><path d="M5.5 9.2l2.3 2.3 4.7-5" fill="none" stroke="var(--cut)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vos marque-places personnalisés assortis</span></li>
             </ul>
             <p style="margin:auto 0 4px;font-weight:800">À partir de 260 € <span class="note" style="font-weight:400">(50 à 60 invités · 285 € pour 80 · 315 € pour 100)</span></p>
-            <button type="button" class="btn ghost wedbtn" data-formule="complete" style="width:auto;align-self:flex-start;min-height:40px;padding:0 20px">Demander un devis</button>
+            <a class="btn ghost wedbtn" data-formule="complete" style="width:auto;align-self:flex-start;min-height:40px;padding:0 20px" href="#">Demander un devis</a>
           </div>
         </div>
         <div class="card evcard evcard-sur">
@@ -653,7 +653,7 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
               <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="var(--cut)" stroke-width="1.4"/><path d="M5.5 9.2l2.3 2.3 4.7-5" fill="none" stroke="var(--cut)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Formats spéciaux (arche, XXL…), numéros de table, cake topper, urne gravée, cintres des mariés…</span></li>
             </ul>
             <p class="ribbon" style="margin-top:auto">Tarif sur devis<span>selon votre projet</span></p>
-            <button type="button" class="btn ghost wedbtn" data-formule="surmesure" style="width:auto;align-self:flex-start;min-height:40px;padding:0 20px;margin-top:14px">Demander un devis</button>
+            <a class="btn ghost wedbtn" data-formule="surmesure" style="width:auto;align-self:flex-start;min-height:40px;padding:0 20px;margin-top:14px" href="#">Demander un devis</a>
           </div>
         </div>
       </div>
@@ -2520,17 +2520,15 @@ function renderAll(){renderGrid();renderCart();renderShip();}
 if (!SHOP.enConstruction){ $("#soon").hidden=true; document.querySelector(".wip").hidden=true; }
 renderFilters(); renderCatMenu(); renderAll(); renderReviews();
 (function(){
-  const MSGS = {
-    essentielle: "Formule « L'Essentielle » (panneau de bienvenue + trépied, marque-places assortis).\nDate de l'événement : \nNombre d'invités : ",
-    complete: "Formule « La Complète » (panneau de bienvenue + trépied, plan de table, livre d'or, marque-places).\nDate de l'événement : \nNombre d'invités : ",
-    surmesure: "Formule « Sur-Mesure » — mon projet : \nDate de l'événement : \nNombre d'invités : "
+  const WED = {
+    essentielle: {sujet:"Devis mariage — Formule L'Essentielle", corps:"Bonjour,\n\nJe souhaite un devis pour la formule « L'Essentielle » (panneau de bienvenue 40 × 60 cm + trépied, marque-places personnalisés assortis) pour mon mariage / ma cérémonie.\n\nDate de l'événement : \nNombre d'invités : \n\nMerci !"},
+    complete: {sujet:"Devis mariage — Formule La Complète", corps:"Bonjour,\n\nJe souhaite un devis pour la formule « La Complète » (panneau de bienvenue + trépied, plan de table 50 × 70 cm, livre d'or, marque-places personnalisés assortis) pour mon mariage / ma cérémonie.\n\nDate de l'événement : \nNombre d'invités : \n\nMerci !"},
+    surmesure: {sujet:"Devis mariage — Formule Sur-Mesure", corps:"Bonjour,\n\nJ'aimerais un devis pour une création sur-mesure pour mon mariage / ma cérémonie. Voici mon projet :\n\n\nDate de l'événement : \nNombre d'invités : \n\nMerci !"}
   };
-  document.querySelectorAll(".wedbtn[data-formule]").forEach(b=>b.addEventListener("click",()=>{
-    const m = $("#fMsg");
-    if(m && !m.value.trim()) m.value = MSGS[b.dataset.formule] || "";
-    document.querySelector("#commander")?.scrollIntoView({behavior:"smooth", block:"start"});
-    setTimeout(()=>m && m.focus(), 400);
-  }));
+  document.querySelectorAll(".wedbtn[data-formule]").forEach(a=>{
+    const w = WED[a.dataset.formule]; if(!w) return;
+    a.href = `mailto:${SHOP.email}?subject=${encodeURIComponent(w.sujet)}&body=${encodeURIComponent(w.corps)}`;
+  });
 })();
 (function(){
   const pa=byId("plaque"), pb=byId("dv-centre");
