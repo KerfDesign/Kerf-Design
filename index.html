@@ -894,9 +894,12 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
   <label class="rvok"><input type="checkbox" id="rvOk"><span>J'ai relu tous les prénoms et textes : ils sont corrects. Je sais qu'après le paiement, ma commande ne pourra plus être annulée ni modifiée.</span></label>
   <p class="err" id="rvPayErr" hidden></p>
   <div class="rvact"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="rvCart">Corriger le panier</button><button type="button" class="btn ghost" id="rvBack">Corriger mes infos</button></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-      <button type="button" class="btn primary" id="rvPayCard" style="border:0" disabled hidden>Payer par carte maintenant</button>
-      <button type="button" class="btn ghost" id="rvGo" disabled>Je paierai en espèces au retrait</button>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button type="button" class="btn primary" id="rvPayCard" style="border:0" disabled hidden>Payer par carte maintenant</button>
+        <button type="button" class="btn ghost" id="rvGo" disabled>Je paierai en espèces au retrait</button>
+      </div>
+      <p class="note" id="rvSecure" hidden style="margin:0;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="11" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Paiement 100 % sécurisé par Stripe (carte, Apple Pay, Google Pay, Amazon Pay) — vos coordonnées bancaires ne transitent jamais par notre site.</p>
     </div></div>
 </dialog>
 <dialog class="guide" id="guideDlg" aria-labelledby="guideT">
@@ -2407,7 +2410,7 @@ $("#rvOk").addEventListener("change",e=>{
   $("#rvGo").disabled=!e.target.checked;
   $("#rvPayCard").disabled=!e.target.checked;
 });
-if (SHOP.stripeWorker) $("#rvPayCard").hidden=false;
+if (SHOP.stripeWorker) { $("#rvPayCard").hidden=false; $("#rvSecure").hidden=false; }
 $("#revueDlg").addEventListener("click",e=>{ if(e.target.id==="revueDlg") e.target.close(); });
 $("#rvCart").addEventListener("click",()=>{$("#revueDlg").close();openCart();});
 $("#rvBack").addEventListener("click",()=>{$("#revueDlg").close();$("#commander").scrollIntoView({block:"start"});});
