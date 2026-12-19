@@ -10,3 +10,4 @@ Idées et correctifs notés par Erwan le 18/12/2026, à traiter plus tard (rien 
 - **Revoir le simulateur** — le simulateur de personnalisation actuel n'est pas satisfaisant, à retravailler.
 - **Bug navigation devis** : quand on clique sur « Demander un devis » puis qu'on revient en arrière, la page remonte tout en haut au lieu de revenir à l'endroit où on était.
 - **Article à 7 € offert (programme fidélité)** : Erwan s'interroge sur ce mécanisme (dès la 10e commande) — à revoir/clarifier.
+- **Lier les commandes du site et de l'atelier** : trouver un moyen de relier les commandes passées sur le site à la gestion de l'atelier (suivi fabrication), pour ne pas gérer ça à part.
