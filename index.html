@@ -1636,7 +1636,7 @@ function engravePhoto(img, face, w, h, rgb=[38,42,47]){
   // 4) tramage Floyd-Steinberg (rendu noir/blanc 1 bit, comme une vraie gravure laser)
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=L[i],n=o<128?0:255,e=o-n;L[i]=n;
     if(x+1<W)L[i+1]+=e*7/16; if(y+1<H){if(x>0)L[i+W-1]+=e*3/16; L[i+W]+=e*5/16; if(x+1<W)L[i+W+1]+=e/16;}}
-  for(let i=0;i<W*H;i++){const on=L[i]<128 && px[i*4+3]>0; px[i*4]=rgb[0];px[i*4+1]=rgb[1];px[i*4+2]=rgb[2];px[i*4+3]=on?235:0;}
+  for(let i=0;i<W*H;i++){const on=L[i]<128 && px[i*4+3]>0; px[i*4]=rgb[0];px[i*4+1]=rgb[1];px[i*4+2]=rgb[2];px[i*4+3]=on?255:0;}
   g.putImageData(d,0,0); photoCache.set(img,{key,c}); return c;
 }
 function drawPiece(ctx, S, design, faceName, thumbOnly){
@@ -1652,6 +1652,12 @@ function drawPiece(ctx, S, design, faceName, thumbOnly){
     const pc = engravePhoto(f.photo, f, a.w, ph, isWood?[74,40,18]:[38,42,47]);
     ctx.save(); ctx.imageSmoothingEnabled=false;
     if (a.round){ ctx.beginPath(); ctx.arc(a.cx, a.cy, a.r*0.92, 0, Math.PI*2); ctx.clip(); }
+    // fond plat (uni) sous la photo gravée : le dégradé métal/bois en arrière-plan,
+    // avec ses reflets, faisait paraître la photo « grise » et peu lisible en se
+    // mélangeant au tramage. On pose d'abord un aplat clair et uniforme, puis la
+    // gravure par-dessus — comme une vraie zone gravée bien contrastée.
+    ctx.fillStyle = isWood ? "#F6ECD8" : "#eef1f3";
+    ctx.fillRect(a.x, a.y, a.w, ph);
     ctx.drawImage(pc, a.x, a.y, a.w, ph); ctx.restore();
     textTop = a.y + ph; textH = a.h - ph;
   }
