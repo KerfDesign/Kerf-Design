@@ -113,12 +113,28 @@ const statutLabel = id => (STATUTS.find(s=>s.id===id)||{}).label || id;
 const eur = n => (Number(n)||0).toLocaleString("fr-FR", {style:"currency", currency:"EUR"});
 const dateFr = s => { try { return new Date(s.replace(" ","T")+"Z").toLocaleDateString("fr-FR", {day:"numeric", month:"short", year:"numeric"})+" "+new Date(s.replace(" ","T")+"Z").toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); } catch(e){ return s; } };
 
+/* Les commandes de plaque (et toute pièce avec photo envoyée par le client) portent, à la fin
+   de leur description, un bloc caché [[GK-DATA:<base64 JSON>]] ajouté par index.html au moment
+   de la commande : {plaques:[...aperçus...], photos:[{label,data}...]}. On l'extrait pour (a)
+   ne jamais l'afficher tel quel (c'est juste du base64, illisible), et (b) proposer un bouton
+   qui rouvre index.html?impression=… avec l'aperçu visuel et les photos. */
+const GK_DATA_RE = /\n*\[\[GK-DATA:([A-Za-z0-9+/=]+)\]\]/;
+function parseGkData(description){
+  const desc = String(description||"");
+  const m = desc.match(GK_DATA_RE);
+  if(!m) return {clean:desc, raw:"", plaques:0, photos:0};
+  const clean = desc.replace(GK_DATA_RE, "");
+  let plaques=0, photos=0;
+  try{ const p=JSON.parse(decodeURIComponent(escape(atob(m[1])))); plaques=(p.plaques||[]).length; photos=(p.photos||[]).length; }catch(e){}
+  return {clean, raw:m[1], plaques, photos};
+}
+
 /* Texte au format "Coller une commande" de l'Atelier Kerf-Design (copier/coller manuel,
    car l'Atelier (artifact claude.ai) ne peut pas appeler directement ce site). */
 function atelierOrderText(o){
   const mp = String(o.mode_paiement||"");
   const moyen = /carte|stripe|cb/i.test(mp) ? "Stripe (CB)" : /espece|cash/i.test(mp) ? "Espèces" : (mp || "Espèces");
-  const desc = o.description||"";
+  const desc = parseGkData(o.description).clean;
   const relaisM = desc.match(/Point relais\s*:\s*(.+)/i);
   const domM = !relaisM && desc.match(/Adresse(?: de facturation)?\s*:\s*(.+)/i);
   const lignes = [
@@ -181,7 +197,9 @@ function renderTable(){
     <tr data-id="${o.id}">
       <td><div class="numero">${o.numero||"—"}</div><div class="muted">${dateFr(o.created_at)}</div><div class="muted">${o.mode_paiement||""}</div><button type="button" class="btn small copyatelier" data-id="${o.id}">Copier pour l'Atelier</button></td>
       <td>${(o.nom||"").replace(/</g,"&lt;")}<div class="muted">${(o.email||"").replace(/</g,"&lt;")}</div><div class="muted">${(o.telephone||"").replace(/</g,"&lt;")}</div></td>
-      <td class="desc"><details><summary class="muted" style="cursor:pointer">voir</summary><pre>${(o.description||"").replace(/</g,"&lt;")}</pre></details></td>
+      <td class="desc">${(()=>{ const gk=parseGkData(o.description);
+        const btn = (gk.plaques||gk.photos) ? `<button type="button" class="btn small voirplaque" data-raw="${gk.raw.replace(/"/g,"")}">🖨️ Voir / imprimer${gk.plaques?" la plaque":""}${gk.photos?` (${gk.photos} photo${gk.photos>1?"s":""})`:""}</button>` : "";
+        return `${btn}<details${btn?' style="margin-top:6px"':""}><summary class="muted" style="cursor:pointer">voir le texte</summary><pre>${gk.clean.replace(/</g,"&lt;")}</pre></details>`; })()}</td>
       <td>${eur(o.montant)}</td>
       <td>
         <select class="statut">${STATUTS.map(s=>`<option value="${s.id}" ${o.statut===s.id?"selected":""}>${s.label}</option>`).join("")}</select>
@@ -203,6 +221,10 @@ function renderTable(){
 
   $("#tableWrap").querySelectorAll("tr[data-id]").forEach(tr=>{
     const id = tr.dataset.id;
+    const voirBtn = tr.querySelector(".voirplaque");
+    if(voirBtn) voirBtn.addEventListener("click", ()=>{
+      window.open("index.html?impression="+encodeURIComponent(voirBtn.dataset.raw), "_blank", "noopener");
+    });
     const copyBtn = tr.querySelector(".copyatelier");
     copyBtn.addEventListener("click", async ()=>{
       const o = ORDERS.find(o=>String(o.id)===id); if(!o) return;

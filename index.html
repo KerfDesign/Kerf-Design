@@ -2034,6 +2034,34 @@ function arbreTexte(){
         p.arriere.filter(a=>a.trim()).forEach(a=>L.push(`              Arrière-petit-enfant : ${a.trim()}`)); }); });
     return L.join("\n"); }).join("\n");
 }
+/* Photo compressée en data URL (JPEG, ~tiers de ko), pour pouvoir la transporter dans le
+   bloc caché ci-dessous sans alourdir démesurément la commande. */
+async function photoToDataURL(file, max=700, q=.72){
+  const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file);});
+  const s=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(img.width*s)); c.height=Math.max(1,Math.round(img.height*s));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg", q);
+}
+/* Bloc caché (base64) ajouté UNIQUEMENT à la description envoyée au backend (jamais au texte
+   client ni au texte "Copier pour l'Atelier") : permet à l'admin de rouvrir index.html?impression=…
+   pour revoir/imprimer l'aperçu exact de chaque plaque, et de récupérer les photos envoyées par
+   le client pour la gravure (sinon elles ne quittent jamais son navigateur). */
+async function commandeDataBlock(){
+  const plaques = cart.filter(l=>l.plaqueCfg).map(l=>l.plaqueCfg);
+  const photos = [];
+  for(const l of cart){
+    const files=(l.uid && PHOTOS[l.uid]) || [];
+    for(let i=0;i<files.length;i++){
+      try{ photos.push({label:(l.label||"Photo")+(files.length>1?(i===0?" (recto)":" (verso)"):""), data:await photoToDataURL(files[i])}); }
+      catch(e){}
+    }
+  }
+  if(!plaques.length && !photos.length) return "";
+  const payload={}; if(plaques.length) payload.plaques=plaques; if(photos.length) payload.photos=photos;
+  try{ return "\n\n[[GK-DATA:"+btoa(unescape(encodeURIComponent(JSON.stringify(payload))))+"]]"; }
+  catch(e){ return ""; }
+}
 function renderTree(){
   const row=(cls,role,val,path,ph,del)=>`<div class="frow ${cls}"><span class="role">${role}</span><input type="text" value="${esc(val)}" data-p="${path}" placeholder="${ph}" aria-label="${role}" maxlength="20">${del?`<button type="button" class="x" data-del="${path}" aria-label="Retirer">×</button>`:"<span></span>"}</div>`;
   const sel=(path,val,opts)=>`<select data-f="${path}" aria-label="Forme" class="fsel">${opts.map(o=>`<option value="${o}"${o===val?" selected":""}>${FORMES[o]}</option>`).join("")}</select>`;
@@ -2181,14 +2209,75 @@ $("#pAdd").addEventListener("click",async()=>{
   let thumb=""; try{ const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=PL.photo?photoSrc():M.img||"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(apercuSVG({titre,bandeau:$("#pBandeau").value,branches:PL.branches,forme:PL.forme,layout:TRAV()?"travail":"bazar",sous:TRAV()?$("#pSous").value:""},true));});
     const c=document.createElement("canvas");c.width=c.height=160;const g2=c.getContext("2d");const s=Math.max(160/img.width,160/img.height);g2.drawImage(img,(160-img.width*s)/2,(160-img.height*s)/2,img.width*s,img.height*s);thumb=c.toDataURL("image/jpeg",.7);}catch(e){}
   const uid="p"+Date.now(); PHOTOS[uid]=PL.photo?[PL.photo]:[];
+  // config compacte pour régénérer un aperçu visuel fidèle côté admin, voir commandeDataBlock()
+  const plaqueCfg = {titre, bandeau:$("#pBandeau").value, branches:PL.branches, forme:BZ()?PL.forme:"rect",
+    layout:BZ()?(TRAV()?"travail":"bazar"):"photo", sous:TRAV()?$("#pSous").value:"",
+    meta:{dim:dimPlaque(), gamme:g.name, modele:BZ()?(PRODUCTS.find(p=>p.plaque===PL.modele)?.name||M.name):"Plaque familiale", pieces:noms.length}};
   if(BZ()){ const band=$("#pBandeau").value.trim()||"(sans texte)";
     cart.push({custom:true, uid, qty:1, price:prixPlaque(PL.gamme,noms.length), label:`Plaque « ${PRODUCTS.find(p=>p.plaque===PL.modele)?.name||M.name} » ${g.name}`,
-      desc:`Plaque ${dimPlaque()} mm, forme ${PFORMES[PL.forme][0].toLowerCase()}, ${TRAV()?"tasse gravée":"arbre de cœurs"} + bandeau, ${g.sub}, livrée montée, cœurs/étoiles ajourés offerts. Titre « ${titre} ». ${TRAV()&&$("#pSous").value.trim()?`Sous le titre « ${$("#pSous").value.trim()} ». `:""}Bandeau « ${band} ».${PL.photo?` Option photo gravée (pièces à ${eur(PHOTO_PER)}) à la place ${TRAV()?"de la tasse":"de l'arbre"}.`:""} ${noms.length} pièces gravées :\n${arbreTexte()}`, thumb, photo:!!PL.photo});
+      desc:`Plaque ${dimPlaque()} mm, forme ${PFORMES[PL.forme][0].toLowerCase()}, ${TRAV()?"tasse gravée":"arbre de cœurs"} + bandeau, ${g.sub}, livrée montée, cœurs/étoiles ajourés offerts. Titre « ${titre} ». ${TRAV()&&$("#pSous").value.trim()?`Sous le titre « ${$("#pSous").value.trim()} ». `:""}Bandeau « ${band} ».${PL.photo?` Option photo gravée (pièces à ${eur(PHOTO_PER)}) à la place ${TRAV()?"de la tasse":"de l'arbre"}.`:""} ${noms.length} pièces gravées :\n${arbreTexte()}`, thumb, photo:!!PL.photo, plaqueCfg});
   } else
   cart.push({custom:true, uid, qty:1, price:prixPlaque(PL.gamme,noms.length), label:`Plaque familiale ${g.name}`,
-    desc:`Plaque ${dimPlaque()} mm, ${g.sub}, livrée montée. Titre « ${titre} ». ${noms.length} prénoms :\n${arbreTexte()}${PL.photo?"":"\n  Photo à nous envoyer."}`, thumb, photo:true});
+    desc:`Plaque ${dimPlaque()} mm, ${g.sub}, livrée montée. Titre « ${titre} ». ${noms.length} prénoms :\n${arbreTexte()}${PL.photo?"":"\n  Photo à nous envoyer."}`, thumb, photo:true, plaqueCfg});
   save(); renderAll(); toast("Plaque ajoutée au panier"); openCart();
 });
+
+/* ===== vue d'impression admin : index.html?impression=<base64 JSON> =====
+   Ouverte depuis le panneau admin (bouton "Voir / imprimer la plaque"). Régénère l'aperçu
+   SVG exact avec apercuSVG(), déjà chargé plus haut dans ce même script. Le reste de la page
+   continue de se charger normalement en arrière-plan (caché), rien n'est supprimé du DOM. */
+(function(){
+  let data; try{ data=new URLSearchParams(location.search).get("impression"); }catch(e){ data=null; }
+  if(!data) return;
+  let payload; try{ payload=JSON.parse(decodeURIComponent(escape(atob(data)))); }catch(e){ payload=null; }
+  if(!payload) return;
+  // compat : un ancien lien pouvait transporter un tableau nu de plaques
+  const plaques = Array.isArray(payload) ? payload : (payload.plaques||[]);
+  const photos = Array.isArray(payload) ? [] : (payload.photos||[]);
+  if(!plaques.length && !photos.length) return;
+  document.title="Détail commande — "+SHOP.nom;
+  const css=document.createElement("style");
+  css.textContent=`
+    body.gk-print-mode>*:not(#gkPrintView){display:none!important}
+    #gkPrintView{position:fixed;inset:0;background:#fff;z-index:999999;overflow:auto;padding:28px 16px;font-family:system-ui,sans-serif;color:#222}
+    #gkPrintView .gkp-bar{display:flex;gap:10px;margin:0 auto 24px;max-width:900px}
+    #gkPrintView .gkp-bar button{font:inherit;font-weight:700;padding:10px 20px;border-radius:999px;border:1.5px solid #C86D3B;background:#C86D3B;color:#fff;cursor:pointer}
+    #gkPrintView .gkp-bar button.ghost{background:transparent;color:#222;border-color:#999}
+    #gkPrintView .gkp-piece{max-width:900px;margin:0 auto 36px;border:1px solid #ddd;border-radius:14px;padding:20px;page-break-after:always}
+    #gkPrintView .gkp-piece:last-child{page-break-after:auto}
+    #gkPrintView .gkp-meta{font-size:.92rem;color:#555;margin:0 0 12px}
+    #gkPrintView .gkp-piece svg{width:100%;height:auto;display:block}
+    #gkPrintView .gkp-photos{max-width:900px;margin:0 auto 36px;display:flex;flex-wrap:wrap;gap:16px}
+    #gkPrintView .gkp-photo{border:1px solid #ddd;border-radius:12px;padding:10px;max-width:260px}
+    #gkPrintView .gkp-photo img{max-width:100%;max-height:320px;display:block;border-radius:6px}
+    #gkPrintView .gkp-photo p{margin:6px 0 0;font-size:.84rem;color:#555}
+    @media print{
+      #gkPrintView{position:static;padding:0}
+      #gkPrintView .gkp-bar{display:none}
+      #gkPrintView .gkp-piece{border:none;padding:0}
+      #gkPrintView .gkp-photo{border:none}
+    }
+  `;
+  document.head.appendChild(css);
+  const box=document.createElement("div"); box.id="gkPrintView";
+  const piecesHTML = plaques.map(cfg=>{
+    const m=cfg.meta||{};
+    const meta=[m.modele,m.gamme,m.dim?m.dim+" mm":"",m.pieces?m.pieces+" pièces":""].filter(Boolean).join(" · ");
+    let svg=""; try{ svg=apercuSVG(cfg,true); }catch(e){ svg="<p>Aperçu indisponible.</p>"; }
+    return `<div class="gkp-piece">${meta?`<p class="gkp-meta">${meta}</p>`:""}${svg}</div>`;
+  }).join("");
+  const photosHTML = photos.length ? `<div class="gkp-photos">`+photos.map(p=>
+    `<div class="gkp-photo"><img src="${p.data}" alt=""><p>${(p.label||"Photo").replace(/</g,"&lt;")}</p></div>`
+  ).join("")+`</div>` : "";
+  box.innerHTML = `<div class="gkp-bar"><button type="button" id="gkpPrint">Imprimer</button><button type="button" class="ghost" id="gkpClose">Fermer</button></div>`
+    + piecesHTML + photosHTML;
+  const mount=()=>{
+    document.body.appendChild(box); document.body.classList.add("gk-print-mode");
+    document.getElementById("gkpPrint").addEventListener("click",()=>window.print());
+    document.getElementById("gkpClose").addEventListener("click",()=>window.close());
+  };
+  document.body ? mount() : document.addEventListener("DOMContentLoaded", mount);
+})();
 
 /* ===== menu Catalogue ===== */
 function renderCatMenu(){
@@ -2495,7 +2584,7 @@ $("#rvGo").addEventListener("click", async ()=>{
   $("#revueDlg").close();
   const total=o.t.total+o.sh.prix-(o.disc||0);
   if (SHOP.envoi==="netlify"||SHOP.envoi==="formsubmit") { sendOrder(txt, o.nom, o.tel, o.m, total); return; }
-  gkCreateOrder(txt, o.nom, o.tel, o.mail, total, "especes", await giftcardExtra(o.disc||0));
+  gkCreateOrder(txt+await commandeDataBlock(), o.nom, o.tel, o.mail, total, "especes", await giftcardExtra(o.disc||0));
   $("#recapText").value=txt;$("#recapText").hidden=false;$("#recapActions").hidden=false;$("#recapHint").hidden=true;
   $("#recap").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 });
@@ -2509,7 +2598,7 @@ $("#rvPayCard").addEventListener("click", async ()=>{
   const base=location.href.split("#")[0].split("?")[0];
   try{
     localStorage.setItem("gkPendingOrder", JSON.stringify({txt, nom:o.nom, tel:o.tel, mail:$("#fMail").value.trim(), total}));
-    gkCreateOrder(txt, o.nom, o.tel, $("#fMail").value.trim(), total, "carte", await giftcardExtra(o.disc||0));
+    gkCreateOrder(txt+await commandeDataBlock(), o.nom, o.tel, $("#fMail").value.trim(), total, "carte", await giftcardExtra(o.disc||0));
     const r=await fetch(SHOP.stripeWorker, {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({
@@ -2556,7 +2645,7 @@ function formSubmitPost(subject, fields, files, merci){
 }
 async function sendOrder(txt, nom, tel, m, total){
   const btn=$("#orderForm button[type=submit]"); btn.disabled=true; btn.textContent="Envoi en cours…";
-  gkCreateOrder(txt, nom, tel, $("#fMail").value.trim(), total, "especes");
+  gkCreateOrder(txt+await commandeDataBlock(), nom, tel, $("#fMail").value.trim(), total, "especes");
   const files=cart.filter(l=>l.custom).flatMap(l=>PHOTOS[l.uid]||[]).slice(0,4);
   const lost=cart.some(l=>l.custom&&l.photo&&!(PHOTOS[l.uid]||[]).length);
   if (SHOP.envoi==="formsubmit"){
