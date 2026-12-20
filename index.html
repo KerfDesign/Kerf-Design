@@ -1560,7 +1560,7 @@ function engravePhoto(img, face, w, h, rgb=[38,42,47]){
   // niveaux de gris + tramage Floyd-Steinberg : le rendu d'une gravure laser
   const key = [w,h,face.zoom,face.bright,face.ox,face.oy,rgb.join(",")].join("|");
   let cache = photoCache.get(img); if (cache && cache.key===key) return cache.c;
-  const W=Math.max(60,Math.round(w/2.2)), H=Math.max(60,Math.round(h/2.2));
+  const W=Math.max(110,Math.round(w/1.4)), H=Math.max(110,Math.round(h/1.4));
   const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
   const sc=Math.max(W/img.width,H/img.height)*face.zoom, dw=img.width*sc, dh=img.height*sc;
   g.drawImage(img,(W-dw)/2+face.ox*(dw-W)/2,(H-dh)/2+face.oy*(dh-H)/2,dw,dh);
