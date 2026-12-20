@@ -1592,8 +1592,47 @@ function engravePhoto(img, face, w, h, rgb=[38,42,47]){
   const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
   const sc=Math.max(W/img.width,H/img.height)*face.zoom, dw=img.width*sc, dh=img.height*sc;
   g.drawImage(img,(W-dw)/2+face.ox*(dw-W)/2,(H-dh)/2+face.oy*(dh-H)/2,dw,dh);
-  const d=g.getImageData(0,0,W,H), px=d.data, L=new Float32Array(W*H);
-  for(let i=0;i<W*H;i++){let v=.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2]; v=(v-128)*1.25+128+face.bright; L[i]=v;}
+  const d=g.getImageData(0,0,W,H), px=d.data; let L=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++) L[i]=.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2];
+
+  // 1) niveaux auto : étire la plage réelle de la photo (≈1er → 99e centile) sur 0-255.
+  //    Une photo de téléphone à la lumière plate (peu de contraste au départ) ne donnait
+  //    plus, après le seuillage, qu'un nuage de points illisible — c'était le vrai défaut
+  //    signalé : « on dirait un bâtiment » sur une photo de visage. On s'adapte à CHAQUE
+  //    photo au lieu d'appliquer un contraste fixe qui suppose une photo déjà bien exposée.
+  const hist=new Uint32Array(256);
+  for(let i=0;i<W*H;i++) hist[Math.max(0,Math.min(255,L[i]|0))]++;
+  const total=W*H, lowCut=total*0.008, highCut=total*0.008;
+  let lo=0,hi=255,acc=0;
+  for(let v=0;v<256;v++){ acc+=hist[v]; if(acc>=lowCut){ lo=v; break; } }
+  acc=0; for(let v=255;v>=0;v--){ acc+=hist[v]; if(acc>=highCut){ hi=v; break; } }
+  if(hi-lo<40){ lo=Math.max(0,lo-20); hi=Math.min(255,hi+20); } // photo très plate : élargit quand même un peu
+  const range=Math.max(1,hi-lo);
+  for(let i=0;i<W*H;i++) L[i]=Math.max(0,Math.min(255,(L[i]-lo)*255/range));
+
+  // 2) accentuation locale (masque flou) : fait ressortir les volumes du visage (yeux,
+  //    nez, bouche, ombres) même sur une photo à l'origine plate, avant le tramage.
+  const br=Math.max(1,Math.round(W/55));
+  const boxBlur=(src)=>{
+    const tmp=new Float32Array(W*H), out=new Float32Array(W*H);
+    for(let y=0;y<H;y++){ const row=y*W;
+      for(let x=0;x<W;x++){ let s=0,n=0;
+        for(let k=-br;k<=br;k++){ const xx=x+k; if(xx>=0&&xx<W){ s+=src[row+xx]; n++; } }
+        tmp[row+x]=s/n; } }
+    for(let x=0;x<W;x++){
+      for(let y=0;y<H;y++){ let s=0,n=0;
+        for(let k=-br;k<=br;k++){ const yy=y+k; if(yy>=0&&yy<H){ s+=tmp[yy*W+x]; n++; } }
+        out[y*W+x]=s/n; } }
+    return out;
+  };
+  let blurred=L; for(let it=0;it<3;it++) blurred=boxBlur(blurred);
+  for(let i=0;i<W*H;i++) L[i]=Math.max(0,Math.min(255, L[i]+(L[i]-blurred[i])*0.7));
+
+  // 3) petit contraste global (plus doux qu'avant : l'essentiel est déjà fait par les
+  //    niveaux auto) + réglage manuel de luminosité choisi par le client
+  for(let i=0;i<W*H;i++) L[i]=Math.max(0,Math.min(255,(L[i]-128)*1.1+128+face.bright));
+
+  // 4) tramage Floyd-Steinberg (rendu noir/blanc 1 bit, comme une vraie gravure laser)
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=L[i],n=o<128?0:255,e=o-n;L[i]=n;
     if(x+1<W)L[i+1]+=e*7/16; if(y+1<H){if(x>0)L[i+W-1]+=e*3/16; L[i+W]+=e*5/16; if(x+1<W)L[i+W+1]+=e/16;}}
   for(let i=0;i<W*H;i++){const on=L[i]<128 && px[i*4+3]>0; px[i*4]=rgb[0];px[i*4+1]=rgb[1];px[i*4+2]=rgb[2];px[i*4+3]=on?235:0;}
