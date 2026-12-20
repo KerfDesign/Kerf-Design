@@ -1297,8 +1297,16 @@ function apercuSVG(cfg, demo){
         (e.petits||[]).forEach(p=>{
           const w=rw0-18;
           add(28,(y0,h)=>{ const [s,op]=nm0(p.nom,"Petit-enfant"); return piece(`<rect x="${x-w/2}" y="${y0}" width="${w}" height="${h}" rx="9"/>`)+txt(x,y0+h/2,s,14*Math.max(sc,.8),w-12,op); });
-          (p.arriere||[]).forEach(an=>{ const r=17*Math.max(sc,.8);
-            add(2*r+10,(y0,h)=>{ const [s,op]=nm0(an,"Arrière-petit-enfant"), cy=y0+h/2; return piece(`<circle cx="${x}" cy="${cy}" r="${r}"/>`)+txt(x,cy,s,11*Math.max(sc,.75),r*1.7,op); }); }); });
+          if((p.arriere||[]).length){
+            // tous les arrière-petits-enfants d'un même petit-enfant sont accrochés
+            // côte à côte sur une seule rangée (comme sur les vraies plaques), pas empilés
+            const k=p.arriere.length, r0=17*Math.max(sc,.8), gap=6, maxW=rw0-10;
+            const totalW0=k*2*r0+(k-1)*gap, r=totalW0>maxW ? r0*maxW/totalW0 : r0, totalW=k*2*r+(k-1)*gap;
+            add(2*r+10,(y0,h)=>{ const cy=y0+h/2; let s="";
+              p.arriere.forEach((an,i)=>{ const cx=x-totalW/2+r+i*(2*r+gap), [t,op]=nm0(an,"Arrière-petit-enfant");
+                s+=piece(`<circle cx="${cx}" cy="${cy}" r="${r}"/>`)+txt(cx,cy,t,11*Math.max(sc,.75)*(r/r0),r*1.7,op); });
+              return s; });
+          } });
         // cœur ajouré décoratif en bas de la colonne
         add(32,(y0,h)=>{ const cy=y0+h/2; return piece(`<path d="${heartD(x,cy,h*1.1)}"/>`)+`<path d="${heartD(x,cy,h*.46)}" fill="#2E3133"/>`; });
         maxY=Math.max(maxY,y); col++;
