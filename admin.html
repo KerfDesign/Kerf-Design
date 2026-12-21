@@ -65,6 +65,7 @@ select.statut{font-weight:700}
 .clientmsg{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4E5;border:1px solid #F1C58F;font-size:.86rem;line-height:1.35;white-space:pre-wrap}
 .clientmsg .cm-t{display:block;font-weight:800;font-size:.78rem;color:#8A4B12;margin-bottom:2px}
 .mbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink);font-size:.74rem;font-weight:800}
+.mbadge-c{margin:4px 0 2px;cursor:pointer}
 .mbadge.new{background:#C8102E;color:#fff}
 tr.needreply td:first-child{box-shadow:inset 4px 0 0 #C8102E}
 .msgs .merr{color:#8A1E1E;font-size:.78rem;margin-top:4px}
@@ -204,7 +205,7 @@ function renderTable(){
     <th>Commande</th><th>Client</th><th>Détail</th><th>Montant</th><th>Statut</th><th>Messages</th>
   </tr></thead><tbody>${list.map(o=>`
     <tr data-id="${o.id}">
-      <td><div class="numero">${o.numero||"—"}</div><div class="muted">${dateFr(o.created_at)}</div><div class="muted">${o.mode_paiement||""}</div><button type="button" class="btn small copyatelier" data-id="${o.id}">Copier pour l'Atelier</button></td>
+      <td><div class="numero">${o.numero||"—"}</div><span class="mbadge mbadge-c" hidden></span><div class="muted">${dateFr(o.created_at)}</div><div class="muted">${o.mode_paiement||""}</div><button type="button" class="btn small copyatelier" data-id="${o.id}">Copier pour l'Atelier</button></td>
       <td>${(o.nom||"").replace(/</g,"&lt;")}<div class="muted">${(o.email||"").replace(/</g,"&lt;")}</div><div class="muted">${(o.telephone||"").replace(/</g,"&lt;")}</div></td>
       <td class="desc">${(()=>{ const gk=parseGkData(o.description);
         const btn = (gk.plaques||gk.photos) ? `<button type="button" class="btn small voirplaque" data-raw="${gk.raw.replace(/"/g,"")}">🖨️ Voir / imprimer${gk.plaques?" la plaque":""}${gk.photos?` (${gk.photos} photo${gk.photos>1?"s":""})`:""}</button>` : "";
@@ -260,6 +261,7 @@ function renderTable(){
     });
 
     const det = tr.querySelector("details.msgs");
+    const bc0 = tr.querySelector(".mbadge-c"); if(bc0) bc0.addEventListener("click", ()=>{ det.open=true; det.scrollIntoView({behavior:"smooth",block:"center",inline:"center"}); });
     let loaded = false;
     det.addEventListener("toggle", async ()=>{
       if(!det.open || loaded) return;
@@ -298,13 +300,14 @@ async function markMessages(){
   const rows=[...document.querySelectorAll("#tableWrap tr[data-id]")];
   let waitingCount=0;
   await Promise.all(rows.map(async tr=>{
-    const id=tr.dataset.id, badge=tr.querySelector(".mbadge"); if(!badge) return;
+    const id=tr.dataset.id, badge=tr.querySelector("summary .mbadge"); if(!badge) return;
     try{
       if(!MSG_CACHE[id]) MSG_CACHE[id]=(await api(`/api/admin/orders/${id}/messages`)).messages||[];
       const list=MSG_CACHE[id]; if(!list.length){ badge.hidden=true; tr.classList.remove("needreply"); return; }
       const last=list[list.length-1], waiting=String(last.sender||"").toLowerCase()!=="admin";
       badge.textContent = waiting ? `💬 ${list.length} · à répondre` : `💬 ${list.length}`;
       badge.className = "mbadge"+(waiting?" new":""); badge.hidden=false;
+      const bc=tr.querySelector(".mbadge-c"); if(bc){ bc.textContent=badge.textContent; bc.className="mbadge mbadge-c"+(waiting?" new":""); bc.hidden=false; }
       tr.classList.toggle("needreply", waiting);
       if(waiting) waitingCount++;
     }catch(e){ badge.hidden=true; }
