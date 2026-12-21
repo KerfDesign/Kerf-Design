@@ -59,6 +59,9 @@ select.statut{font-weight:700}
 .msgs form{display:flex;gap:6px;margin-top:4px}
 .msgs textarea{min-height:38px;font-size:.86rem}
 .msgs .sendBtn{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:.84rem;flex:none}
+.alertbar{margin:-4px 0 14px;padding:10px 14px;border-radius:12px;background:#FDECEE;border:1px solid #F3B7BF;color:#5A0E19;font-size:.9rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.alertbar .ab-dot{width:10px;height:10px;border-radius:50%;background:#C8102E;display:inline-block}
+.alertbar .btn.small{margin-left:4px}
 .clientmsg{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4E5;border:1px solid #F1C58F;font-size:.86rem;line-height:1.35;white-space:pre-wrap}
 .clientmsg .cm-t{display:block;font-weight:800;font-size:.78rem;color:#8A4B12;margin-bottom:2px}
 .mbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink);font-size:.74rem;font-weight:800}
@@ -93,6 +96,7 @@ tr.needreply td:first-child{box-shadow:inset 4px 0 0 #C8102E}
       <button class="btn ghost small" id="logoutBtn">Se déconnecter</button>
     </div>
     <div class="filters" id="filters"></div>
+    <div class="alertbar" id="alertbar" hidden></div>
     <div id="tableWrap" style="margin-top:14px"></div>
   </div>
 </div>
@@ -292,6 +296,7 @@ function renderMessages(container, messages){
 const MSG_CACHE = {};
 async function markMessages(){
   const rows=[...document.querySelectorAll("#tableWrap tr[data-id]")];
+  let waitingCount=0;
   await Promise.all(rows.map(async tr=>{
     const id=tr.dataset.id, badge=tr.querySelector(".mbadge"); if(!badge) return;
     try{
@@ -301,9 +306,40 @@ async function markMessages(){
       badge.textContent = waiting ? `💬 ${list.length} · à répondre` : `💬 ${list.length}`;
       badge.className = "mbadge"+(waiting?" new":""); badge.hidden=false;
       tr.classList.toggle("needreply", waiting);
+      if(waiting) waitingCount++;
     }catch(e){ badge.hidden=true; }
   }));
+  updateAlertBar(waitingCount);
 }
+let NEW_ORDERS = 0;
+function updateAlertBar(waiting){
+  if(typeof waiting==="number") updateAlertBar.w=waiting;
+  const w=updateAlertBar.w||0, bar=$("#alertbar"), parts=[];
+  if(w) parts.push(`<span class="ab-dot"></span><b>${w}</b> commande${w>1?"s":""} avec un message du client à répondre`);
+  if(NEW_ORDERS) parts.push(`<b>${NEW_ORDERS}</b> nouvelle${NEW_ORDERS>1?"s":""} commande${NEW_ORDERS>1?"s":""} <button type="button" class="btn small" id="abReload">Afficher</button>`);
+  bar.innerHTML=parts.join(" · "); bar.hidden=!parts.length;
+  const n=w+NEW_ORDERS; document.title=(n?`(${n}) `:"")+"Admin commandes — Grav's Design by Kerf";
+  const rb=$("#abReload"); if(rb) rb.onclick=()=>{ NEW_ORDERS=0; loadOrders(); };
+}
+/* Actualisation automatique toutes les 60 secondes : nouveaux messages (pastilles) et
+   nouvelles commandes. Le tableau n'est pas redessiné pendant que tu écris ou qu'un fil
+   est ouvert ; dans ce cas un bouton « Afficher » apparaît dans la barre du haut. */
+async function autoRefresh(){
+  if($("#panel").hidden || document.hidden) return;
+  for(const k in MSG_CACHE) delete MSG_CACHE[k];
+  try{
+    const data = await api("/api/admin/orders");
+    const fresh = data.orders||[];
+    const known = new Set(ORDERS.map(o=>String(o.id)));
+    const added = fresh.filter(o=>!known.has(String(o.id))).length;
+    const busy = !!document.querySelector("#tableWrap details[open], #tableWrap textarea:focus, #tableWrap select:focus");
+    if(added && !busy){ ORDERS=fresh; NEW_ORDERS=0; renderFilters(); renderTable(); return; }
+    if(added) NEW_ORDERS=added;
+  }catch(e){}
+  markMessages();
+}
+setInterval(autoRefresh, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) autoRefresh(); });
 async function loadMessages(orderId, container){
   try{
     const data = await api(`/api/admin/orders/${orderId}/messages`);
