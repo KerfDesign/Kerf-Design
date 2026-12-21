@@ -302,7 +302,7 @@ async function markMessages(){
     try{
       if(!MSG_CACHE[id]) MSG_CACHE[id]=(await api(`/api/admin/orders/${id}/messages`)).messages||[];
       const list=MSG_CACHE[id]; if(!list.length){ badge.hidden=true; tr.classList.remove("needreply"); return; }
-      const last=list[list.length-1], waiting=last.sender==="client";
+      const last=list[list.length-1], waiting=String(last.sender||"").toLowerCase()!=="admin";
       badge.textContent = waiting ? `💬 ${list.length} · à répondre` : `💬 ${list.length}`;
       badge.className = "mbadge"+(waiting?" new":""); badge.hidden=false;
       tr.classList.toggle("needreply", waiting);
