@@ -759,8 +759,8 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
             <div id="modeDigitalBox" hidden><p class="note" style="margin:0">Livraison par e-mail : votre/vos carte(s) cadeau seront envoyées en pièce jointe de l'e-mail de confirmation, aucun frais de livraison.</p></div>
             <div><label for="fDate">Pour quand ?</label><input id="fDate" placeholder="ex. avant le 20 décembre"></div>
           </div>
-          <div id="relaisBox" hidden><label for="fRelais">Point relais choisi</label><input id="fRelais" placeholder="Nom, adresse ou numéro du point relais">
-            <p class="note" style="margin-top:6px">Trouvez le point relais le plus proche sur <a href="https://www.mondialrelay.fr" target="_blank" rel="noopener">mondialrelay.fr</a>, puis recopiez son nom et son adresse ici.</p></div>
+          <div id="relaisBox" hidden><div id="mrWrap" hidden><p class="note" style="margin:0 0 6px">Choisissez votre point relais sur la carte :</p><div id="mrWidget"></div><input type="hidden" id="mrPointId"></div><label for="fRelais">Point relais choisi</label><input id="fRelais" placeholder="Nom, adresse ou numéro du point relais">
+            <p class="note" id="mrManual" style="margin-top:6px">Trouvez le point relais le plus proche sur <a href="https://www.mondialrelay.fr" target="_blank" rel="noopener">mondialrelay.fr</a>, puis recopiez son nom et son adresse ici.</p></div>
           <div id="adrBox" hidden><label for="fAdr">Adresse de livraison</label><textarea id="fAdr" autocomplete="street-address"></textarea></div>
           <div id="fCadeauBox">
             <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-top:4px"><input type="checkbox" id="fCadeau" style="margin-top:3px;width:auto"> <span>🎁 C'est un cadeau à offrir <span class="note">(emballage cadeau, + 2,00 €)</span></span></label>
@@ -1082,6 +1082,7 @@ const SHOP = {
     {id:"retrait",  label:"Remise en main propre (Centre Finistère, déplacement à vos frais)", prix:0, delai:"sur rendez-vous, entre 1 et 2 semaines"}
   ],
   portOffert: 40,
+  mondialRelayCode: "", // code enseigne Mondial Relay (8 caractères, ex. "CC12AB34") : dès qu'il est rempli, le client choisit son point relais sur une carte
   enConstruction: false, // mettre false le jour de l'ouverture
   envoi: "message",    // "formsubmit" sur GitHub : commandes et avis arrivent par e-mail
   email: "gravkrea.kerf@outlook.fr",  // adresse qui reçoit les commandes (FormSubmit)    // "netlify" sur le vrai site : commandes, photos et avis arrivent directement      // livraison offerte à partir de ce montant (mettre 0 pour désactiver)
@@ -2468,6 +2469,7 @@ function renderShip(){
   const m=mode(), domicile = m.id==="domicile";
   $("#modeBox").hidden = digital; $("#modeDigitalBox").hidden = !digital;
   $("#relaisBox").hidden = digital || m.id!=="relais";
+  if(!$("#relaisBox").hidden) mrInit();
   $("#fCadeauBox").hidden = digital;
   const cadeau = !digital && $("#fCadeau").checked;
   $("#fCadeauAdrBox").hidden = !cadeau || !domicile;
@@ -2488,6 +2490,42 @@ function renderShip(){
 }
 $("#faqShip").innerHTML = SHOP.livraison.map(m=>`${m.label} : ${m.prix?eur(m.prix):"gratuit"} (${m.delai})`).join(". ")+"."+(SHOP.portOffert?` Livraison offerte dès ${eur(SHOP.portOffert)} d'achat.`:"");
 $("#fMode").addEventListener("change",renderShip);
+/* ===== point relais Mondial Relay (widget officiel, actif dès que SHOP.mondialRelayCode est rempli) =====
+   Le widget (jQuery + carte Leaflet) tourne dans un cadre à part, pour qu'il ne puisse pas entrer en conflit
+   avec le code du site ; il renvoie le point choisi par message. En cas d'échec, la saisie manuelle reste. */
+let mrState = 0; // 0 = pas chargé, 1 = en cours, 2 = prêt, -1 = échec
+function mrInit(){
+  if(!SHOP.mondialRelayCode || mrState!==0) return;
+  mrState=1;
+  const j=v=>JSON.stringify(String(v)).replace(/</g,"\\u003c");
+  const fr=document.createElement("iframe");
+  fr.title="Choix du point relais Mondial Relay";
+  fr.style.cssText="width:100%;height:580px;border:1px solid var(--line);border-radius:10px;background:#fff";
+  fr.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"><\/script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"><\/script>
+<script src="https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js"><\/script>
+<style>body{margin:0;font-family:system-ui,sans-serif}</style></head><body><div id="w"></div><input type="hidden" id="t">
+<script>
+try{ jQuery("#w").MR_ParcelShopPicker({Target:"#t",Brand:${j(SHOP.mondialRelayCode)},Country:"FR",PostCode:${j(($("#fFCp").value||"").trim())},
+  ColLivMod:"24R",NbResults:"7",Responsive:true,ShowResultsOnMap:true,
+  OnParcelShopSelected:function(d){ parent.postMessage({mr:"pick",d:{ID:d.ID,Nom:d.Nom,Adresse1:d.Adresse1,Adresse2:d.Adresse2,CP:d.CP,Ville:d.Ville}},"*"); }});
+  parent.postMessage({mr:"ok"},"*");
+}catch(e){ parent.postMessage({mr:"ko"},"*"); }
+<\/script></body></html>`;
+  const fail=()=>{ if(mrState===2) return; mrState=-1; $("#mrWrap").hidden=true; fr.remove(); };
+  const timer=setTimeout(fail,15000);
+  window.addEventListener("message",ev=>{
+    if(ev.source!==fr.contentWindow || !ev.data || !ev.data.mr) return;
+    if(ev.data.mr==="ok"){ clearTimeout(timer); mrState=2; $("#mrWrap").hidden=false;
+      $("#mrManual").textContent="Le point choisi sur la carte s'inscrit ici automatiquement (vous pouvez aussi le saisir à la main)."; }
+    else if(ev.data.mr==="ko"){ clearTimeout(timer); fail(); }
+    else if(ev.data.mr==="pick" && ev.data.d){ const d=ev.data.d, t=v=>String(v||"").trim();
+      $("#fRelais").value = `${t(d.Nom)} — ${[t(d.Adresse1),t(d.Adresse2)].filter(Boolean).join(" ")}, ${t(d.CP)} ${t(d.Ville)} (point n° ${t(d.ID)})`; }
+  });
+  $("#mrWidget").appendChild(fr);
+}
 $("#fCadeau").addEventListener("change",renderShip);
 $("#fAutreAdr").addEventListener("change",renderShip);
 
