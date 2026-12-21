@@ -68,6 +68,9 @@ select.statut{font-weight:700}
 .mbadge-c{margin:4px 0 2px;cursor:pointer}
 .mbadge.new{background:#C8102E;color:#fff}
 tr.needreply td:first-child{box-shadow:inset 4px 0 0 #C8102E}
+.msgs .pj{display:block;margin-top:6px;text-decoration:none;color:inherit}
+.msgs .pj img{display:block;max-width:220px;max-height:220px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:#fff}
+.msgs .pj span{display:block;font-size:.72rem;font-weight:700;margin-top:3px;text-decoration:underline}
 .msgs .merr{color:#8A1E1E;font-size:.78rem;margin-top:4px}
 </style>
 </head>
@@ -283,11 +286,23 @@ function renderTable(){
   });
 }
 
+
+/* Pièces jointes dans les messages : la photo est envoyée dans le texte du message sous la forme
+   [[GK-PJ:data:image/jpeg;base64,…]] et affichée ici comme une image. */
+const PJ_RE = /\[\[GK-PJ:(data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)\]\]/g;
+function msgHTML(body){
+  const pics = [];
+  const text = String(body||"").replace(PJ_RE, (_, d)=>{ pics.push(d); return ""; }).trim();
+  const esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const imgs = pics.map((d,i)=>`<a class="pj" href="${d}" download="piece-jointe-${i+1}.jpg" target="_blank"><img src="${d}" alt="Pièce jointe ${i+1}"><span>📎 Pièce jointe — télécharger</span></a>`).join("");
+  return esc + imgs;
+}
+
 function renderMessages(container, messages){
   if(!messages.length){ container.innerHTML = '<div class="empty-msgs">Aucun message pour l\'instant.</div>'; return; }
   container.innerHTML = messages.map(m=>{
     const when = (()=>{ try{ const d=new Date(m.created_at.replace(" ","T")+"Z"); return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return m.created_at; } })();
-    return `<div class="bubble ${m.sender}">${m.body.replace(/</g,"&lt;")}<span class="meta">${m.sender==="admin"?"Vous":"Client"} · ${when}</span></div>`;
+    return `<div class="bubble ${m.sender}">${msgHTML(m.body)}<span class="meta">${m.sender==="admin"?"Vous":"Client"} · ${when}</span></div>`;
   }).join("");
   container.scrollTop = container.scrollHeight;
 }

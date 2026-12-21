@@ -68,6 +68,13 @@ input:focus-visible{outline:2px solid var(--cut);outline-offset:1px}
 .mbadge.new{background:#C8102E;color:#fff}
 .mbadge-c{margin:4px 0 0;cursor:pointer}
 .order.hasnew{box-shadow:inset 4px 0 0 #C8102E}
+.msgs .pj{display:block;margin-top:6px;text-decoration:none;color:inherit}
+.msgs .pj img{display:block;max-width:220px;max-height:220px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:#fff}
+.msgs .pj span{display:block;font-size:.72rem;font-weight:700;margin-top:3px;text-decoration:underline}
+.msgs .pjBtn{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-size:1.1rem;flex:none}
+.msgs .pjChosen{font-size:.82rem;margin-top:6px;color:var(--muted)}
+.msgs .pjChosen button{border:0;background:none;cursor:pointer;font-weight:800;color:#8A1E1E}
+.msgs .pjnote{font-size:.78rem;color:var(--muted);margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -205,9 +212,12 @@ function renderOrders(orders){
         <summary>Messages <span class="mbadge" hidden></span></summary>
         <div class="thread"><div class="empty-msgs">Chargement…</div></div>
         <form class="msgform">
-          <textarea placeholder="Écrire un message…" required></textarea>
+          <label class="pjBtn" title="Joindre une photo">📎<input type="file" accept="image/*" hidden></label>
+          <textarea placeholder="Écrire un message…"></textarea>
           <button class="sendBtn" type="submit">Envoyer</button>
         </form>
+        <div class="pjChosen" hidden></div>
+        <p class="pjnote">📎 Vous pouvez joindre une photo si nous vous la demandons.</p>
         <p class="merr" hidden></p>
       </details>
     </div>`;
@@ -227,23 +237,66 @@ function renderOrders(orders){
     det.querySelector("form").addEventListener("submit", async e=>{
       e.preventDefault();
       const ta = det.querySelector("textarea"), btn = det.querySelector(".sendBtn"), err = det.querySelector(".merr");
-      const text = ta.value.trim(); if(!text) return;
-      err.hidden = true; btn.disabled = true;
+      const fileIn = det.querySelector(".pjBtn input"), file = fileIn.files[0];
+      const text = ta.value.trim(); if(!text && !file) return;
+      err.hidden = true; btn.disabled = true; const oldLbl = btn.textContent;
       try{
-        await api(`/api/orders/${orderId}/messages`, {method:"POST", body: JSON.stringify({body:text})});
+        if(file){
+          btn.textContent = "Envoi…";
+          let sent = false, lastErr = null;
+          for(const [max,q] of [[1600,.85],[1000,.75],[700,.65]]){
+            try{
+              const d = await imgToDataURL(file, max, q);
+              await api(`/api/orders/${orderId}/messages`, {method:"POST", body: JSON.stringify({body:(text||"📎 Pièce jointe")+"\n[[GK-PJ:"+d+"]]"})});
+              sent = true; break;
+            }catch(e2){ lastErr = e2; }
+          }
+          if(!sent) throw new Error("la photo n'a pas pu être envoyée"+(lastErr&&lastErr.message?" ("+lastErr.message+")":"")+". Vous pouvez nous l'envoyer par e-mail à gravkrea.kerf@outlook.fr en indiquant votre numéro de commande.");
+          fileIn.value = ""; det.querySelector(".pjChosen").hidden = true;
+        }else{
+          await api(`/api/orders/${orderId}/messages`, {method:"POST", body: JSON.stringify({body:text})});
+        }
         ta.value = "";
         await loadMessages(orderId, det.querySelector(".thread"));
       }catch(ex){ err.textContent = ex.message; err.hidden = false; }
-      btn.disabled = false;
+      btn.disabled = false; btn.textContent = oldLbl;
+    });
+    const fIn = det.querySelector(".pjBtn input"), chosen = det.querySelector(".pjChosen");
+    fIn.addEventListener("change", ()=>{
+      const f = fIn.files[0];
+      if(!f){ chosen.hidden = true; return; }
+      chosen.innerHTML = `📎 ${f.name.replace(/</g,"&lt;")} <button type="button" aria-label="Retirer la pièce jointe">✕</button>`;
+      chosen.hidden = false;
+      chosen.querySelector("button").onclick = ()=>{ fIn.value=""; chosen.hidden=true; };
     });
   });
+}
+
+
+/* Pièces jointes dans les messages : la photo est envoyée dans le texte du message sous la forme
+   [[GK-PJ:data:image/jpeg;base64,…]] et affichée ici comme une image. */
+const PJ_RE = /\[\[GK-PJ:(data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)\]\]/g;
+function msgHTML(body){
+  const pics = [];
+  const text = String(body||"").replace(PJ_RE, (_, d)=>{ pics.push(d); return ""; }).trim();
+  const esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const imgs = pics.map((d,i)=>`<a class="pj" href="${d}" download="piece-jointe-${i+1}.jpg" target="_blank"><img src="${d}" alt="Pièce jointe ${i+1}"><span>📎 Pièce jointe — télécharger</span></a>`).join("");
+  return esc + imgs;
+}
+
+async function imgToDataURL(file, max, q){
+  const img = await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ko(new Error("format de photo non reconnu, essayez une photo JPEG ou une capture d'écran")); i.src=URL.createObjectURL(file); });
+  const s = Math.min(1, max/Math.max(img.width,img.height)), cv = document.createElement("canvas");
+  cv.width = Math.max(1,Math.round(img.width*s)); cv.height = Math.max(1,Math.round(img.height*s));
+  const g = cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,0,0,cv.width,cv.height);
+  return cv.toDataURL("image/jpeg", q);
 }
 
 function renderMessages(container, messages){
   if(!messages.length){ container.innerHTML = '<div class="empty-msgs">Aucun message pour l\'instant : écrivez-nous ci-dessous.</div>'; return; }
   container.innerHTML = messages.map(m=>{
     const when = (()=>{ try{ const d=new Date(m.created_at.replace(" ","T")+"Z"); return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return m.created_at; } })();
-    return `<div class="bubble ${m.sender}">${m.body.replace(/</g,"&lt;")}<span class="meta">${m.sender==="admin"?"Grav's Design":"Vous"} · ${when}</span></div>`;
+    return `<div class="bubble ${m.sender}">${msgHTML(m.body)}<span class="meta">${m.sender==="admin"?"Grav's Design":"Vous"} · ${when}</span></div>`;
   }).join("");
   container.scrollTop = container.scrollHeight;
 }
