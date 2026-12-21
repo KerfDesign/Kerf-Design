@@ -59,6 +59,11 @@ select.statut{font-weight:700}
 .msgs form{display:flex;gap:6px;margin-top:4px}
 .msgs textarea{min-height:38px;font-size:.86rem}
 .msgs .sendBtn{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:.84rem;flex:none}
+.clientmsg{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4E5;border:1px solid #F1C58F;font-size:.86rem;line-height:1.35;white-space:pre-wrap}
+.clientmsg .cm-t{display:block;font-weight:800;font-size:.78rem;color:#8A4B12;margin-bottom:2px}
+.mbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink);font-size:.74rem;font-weight:800}
+.mbadge.new{background:#C8102E;color:#fff}
+tr.needreply td:first-child{box-shadow:inset 4px 0 0 #C8102E}
 .msgs .merr{color:#8A1E1E;font-size:.78rem;margin-top:4px}
 </style>
 </head>
@@ -199,7 +204,9 @@ function renderTable(){
       <td>${(o.nom||"").replace(/</g,"&lt;")}<div class="muted">${(o.email||"").replace(/</g,"&lt;")}</div><div class="muted">${(o.telephone||"").replace(/</g,"&lt;")}</div></td>
       <td class="desc">${(()=>{ const gk=parseGkData(o.description);
         const btn = (gk.plaques||gk.photos) ? `<button type="button" class="btn small voirplaque" data-raw="${gk.raw.replace(/"/g,"")}">🖨️ Voir / imprimer${gk.plaques?" la plaque":""}${gk.photos?` (${gk.photos} photo${gk.photos>1?"s":""})`:""}</button>` : "";
-        return `${btn}<details${btn?' style="margin-top:6px"':""}><summary class="muted" style="cursor:pointer">voir le texte</summary><pre>${gk.clean.replace(/</g,"&lt;")}</pre></details>`; })()}</td>
+        const mm = gk.clean.match(/^Message\s*:\s*(.+)$/m);
+        const msgBox = mm ? `<div class="clientmsg"><span class="cm-t">✉️ Message du client</span>${mm[1].trim().replace(/</g,"&lt;")}</div>` : "";
+        return `${btn}${msgBox}<details${(btn||msgBox)?' style="margin-top:6px"':""}><summary class="muted" style="cursor:pointer">voir le texte</summary><pre>${gk.clean.replace(/</g,"&lt;")}</pre></details>`; })()}</td>
       <td>${eur(o.montant)}</td>
       <td>
         <select class="statut">${STATUTS.map(s=>`<option value="${s.id}" ${o.statut===s.id?"selected":""}>${s.label}</option>`).join("")}</select>
@@ -208,7 +215,7 @@ function renderTable(){
       </td>
       <td>
         <details class="msgs" data-order="${o.id}">
-          <summary>Voir / répondre</summary>
+          <summary>Voir / répondre <span class="mbadge" hidden></span></summary>
           <div class="thread"><div class="empty-msgs">Chargement…</div></div>
           <form class="msgform">
             <textarea placeholder="Répondre au client…" required></textarea>
@@ -219,6 +226,7 @@ function renderTable(){
       </td>
     </tr>`).join("")}</tbody></table>`;
 
+  markMessages();
   $("#tableWrap").querySelectorAll("tr[data-id]").forEach(tr=>{
     const id = tr.dataset.id;
     const voirBtn = tr.querySelector(".voirplaque");
@@ -278,10 +286,29 @@ function renderMessages(container, messages){
   container.scrollTop = container.scrollHeight;
 }
 
+
+/* Petit repère visuel quand une commande a des messages : pastille avec le nombre de messages,
+   en couleur « à répondre » si le dernier message vient du client. */
+const MSG_CACHE = {};
+async function markMessages(){
+  const rows=[...document.querySelectorAll("#tableWrap tr[data-id]")];
+  await Promise.all(rows.map(async tr=>{
+    const id=tr.dataset.id, badge=tr.querySelector(".mbadge"); if(!badge) return;
+    try{
+      if(!MSG_CACHE[id]) MSG_CACHE[id]=(await api(`/api/admin/orders/${id}/messages`)).messages||[];
+      const list=MSG_CACHE[id]; if(!list.length){ badge.hidden=true; tr.classList.remove("needreply"); return; }
+      const last=list[list.length-1], waiting=last.sender==="client";
+      badge.textContent = waiting ? `💬 ${list.length} · à répondre` : `💬 ${list.length}`;
+      badge.className = "mbadge"+(waiting?" new":""); badge.hidden=false;
+      tr.classList.toggle("needreply", waiting);
+    }catch(e){ badge.hidden=true; }
+  }));
+}
 async function loadMessages(orderId, container){
   try{
     const data = await api(`/api/admin/orders/${orderId}/messages`);
     renderMessages(container, data.messages||[]);
+    MSG_CACHE[orderId]=data.messages||[]; markMessages();
   }catch(ex){
     container.innerHTML = `<div class="empty-msgs">Impossible de charger les messages (${ex.message}).</div>`;
   }
