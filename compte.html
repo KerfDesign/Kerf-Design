@@ -62,6 +62,12 @@ input:focus-visible{outline:2px solid var(--cut);outline-offset:1px}
 .msgs .sendBtn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;flex:none}
 .msgs .sendBtn:disabled{opacity:.6}
 .msgs .merr{color:#8A1E1E;font-size:.82rem;margin-top:4px}
+.alertbar{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#FDECEE;border:1px solid #F3B7BF;color:#5A0E19;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.alertbar .ab-dot{width:10px;height:10px;border-radius:50%;background:#C8102E;flex:none}
+.mbadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#E5DFD5;color:#222;font-size:.76rem;font-weight:800}
+.mbadge.new{background:#C8102E;color:#fff}
+.mbadge-c{margin:4px 0 0;cursor:pointer}
+.order.hasnew{box-shadow:inset 4px 0 0 #C8102E}
 </style>
 </head>
 <body>
@@ -108,6 +114,7 @@ input:focus-visible{outline:2px solid var(--cut);outline-offset:1px}
       <span>Bonjour, <b id="helloName"></b></span>
       <button class="logout" id="logoutBtn">Se déconnecter</button>
     </div>
+    <div class="alertbar" id="alertbar" hidden></div>
     <div id="ordersList"></div>
   </div>
 </div>
@@ -186,16 +193,16 @@ function renderOrders(orders){
   if(!orders.length){ $("#ordersList").innerHTML = '<div class="empty">Vous n\'avez pas encore de commande suivie ici.</div>'; return; }
   $("#ordersList").innerHTML = orders.map(o=>{
     const st = STATUTS[o.statut] || {label:o.statut, color:"#5C5852"};
-    return `<div class="order">
+    return `<div class="order" data-id="${o.id}">
       <div class="top">
-        <div><div class="num">${o.numero||"—"}</div><div class="date">${dateFr(o.created_at)}</div></div>
+        <div><div class="num">${o.numero||"—"}</div><span class="mbadge mbadge-c" hidden></span><div class="date">${dateFr(o.created_at)}</div></div>
         <span class="badge" style="background:${st.color}">${st.label}</span>
       </div>
       <div class="amount">${eur(o.montant)}</div>
       ${o.note ? `<div class="note">${o.note.replace(/</g,"&lt;")}</div>` : ""}
       <details><summary>Voir le détail de la commande</summary><pre>${(o.description||"").replace(/</g,"&lt;")}</pre></details>
       <details class="msgs" data-order="${o.id}">
-        <summary>Messages</summary>
+        <summary>Messages <span class="mbadge" hidden></span></summary>
         <div class="thread"><div class="empty-msgs">Chargement…</div></div>
         <form class="msgform">
           <textarea placeholder="Écrire un message…" required></textarea>
@@ -214,6 +221,9 @@ function renderOrders(orders){
       loaded = true;
       await loadMessages(orderId, det.querySelector(".thread"));
     });
+    det.addEventListener("toggle", ()=>{ if(det.open) markSeen(orderId); });
+    const bc = det.closest(".order").querySelector(".mbadge-c");
+    if(bc) bc.addEventListener("click", ()=>{ det.open=true; det.scrollIntoView({behavior:"smooth",block:"center"}); });
     det.querySelector("form").addEventListener("submit", async e=>{
       e.preventDefault();
       const ta = det.querySelector("textarea"), btn = det.querySelector(".sendBtn"), err = det.querySelector(".merr");
@@ -242,10 +252,61 @@ async function loadMessages(orderId, container){
   try{
     const data = await api(`/api/orders/${orderId}/messages`);
     renderMessages(container, data.messages||[]);
+    MSG_CACHE[orderId]=data.messages||[];
+    const det=container.closest("details"); if(det && det.open) markSeen(orderId); else markMessages();
   }catch(ex){
     container.innerHTML = `<div class="empty-msgs">Impossible de charger les messages (${ex.message}).</div>`;
   }
 }
+
+
+/* Repère « nouvelle réponse » : on retient sur cet appareil le dernier message vu pour chaque commande. */
+let ORDERS = [];
+const MSG_CACHE = {};
+const SEEN_KEY = "gk_seen_msgs";
+const getSeen = () => { try{ return JSON.parse(localStorage.getItem(SEEN_KEY)||"{}"); }catch(e){ return {}; } };
+const lastAdmin = list => list.filter(m=>m.sender==="admin").map(m=>m.created_at||"").sort().pop()||"";
+function markSeen(orderId){
+  const list = MSG_CACHE[orderId]; if(!list) return;
+  const s = getSeen(); s[orderId] = lastAdmin(list);
+  try{ localStorage.setItem(SEEN_KEY, JSON.stringify(s)); }catch(e){}
+  markMessages();
+}
+async function markMessages(){
+  const seen = getSeen(); let unread = 0;
+  await Promise.all([...document.querySelectorAll("#ordersList .order[data-id]")].map(async card=>{
+    const id = card.dataset.id;
+    try{
+      if(!MSG_CACHE[id]) MSG_CACHE[id] = (await api(`/api/orders/${id}/messages`)).messages||[];
+      const list = MSG_CACHE[id], la = lastAdmin(list);
+      const isNew = !!la && la > (seen[id]||"");
+      if(isNew) unread++;
+      card.classList.toggle("hasnew", isNew);
+      card.querySelectorAll(".mbadge").forEach(b=>{
+        if(!list.length){ b.hidden = true; return; }
+        b.textContent = isNew ? "💬 Nouvelle réponse" : `💬 ${list.length}`;
+        b.className = b.className.replace(/ ?new/g,"") + (isNew?" new":"");
+        b.hidden = b.classList.contains("mbadge-c") && !isNew;
+      });
+    }catch(e){}
+  }));
+  const bar = $("#alertbar");
+  bar.innerHTML = unread ? `<span class="ab-dot"></span>Vous avez <b>${unread}</b> nouvelle${unread>1?"s":""} réponse${unread>1?"s":""} de Grav's Design` : "";
+  bar.hidden = !unread;
+  document.title = (unread?`(${unread}) `:"") + "Mon compte — Grav's Design by Kerf";
+}
+async function autoRefresh(){
+  if($("#accountBox").hidden || document.hidden) return;
+  try{
+    const data = await api("/api/orders"), fresh = data.orders||[];
+    const busy = !!document.querySelector("#ordersList details[open], #ordersList textarea:focus");
+    for(const k in MSG_CACHE) delete MSG_CACHE[k];
+    if(!busy && JSON.stringify(fresh.map(o=>[o.id,o.statut,o.note]))!==JSON.stringify(ORDERS.map(o=>[o.id,o.statut,o.note]))){ ORDERS=fresh; renderOrders(ORDERS); }
+  }catch(e){}
+  markMessages();
+}
+setInterval(autoRefresh, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) autoRefresh(); });
 
 async function loadAccount(){
   try{
@@ -253,7 +314,9 @@ async function loadAccount(){
     $("#authBox").hidden=true; $("#accountBox").hidden=false;
     $("#helloName").textContent = me.user.nom || me.user.email;
     const data = await api("/api/orders");
-    renderOrders(data.orders||[]);
+    ORDERS = data.orders||[];
+    renderOrders(ORDERS);
+    markMessages();
   }catch(ex){
     setToken(null);
     $("#authBox").hidden=false; $("#accountBox").hidden=true;
