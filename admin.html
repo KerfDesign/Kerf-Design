@@ -59,6 +59,10 @@ select.statut{font-weight:700}
 .msgs form{display:flex;gap:6px;margin-top:4px}
 .msgs textarea{min-height:38px;font-size:.86rem}
 .msgs .sendBtn{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:.84rem;flex:none}
+.visits{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:-4px 0 14px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:.9rem}
+.visits .vt{font-weight:800}
+.visits b{font-size:1.05rem}
+.visits a{margin-left:auto;color:var(--cut);font-weight:700}
 .alertbar{margin:-4px 0 14px;padding:10px 14px;border-radius:12px;background:#FDECEE;border:1px solid #F3B7BF;color:#5A0E19;font-size:.9rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .alertbar .ab-dot{width:10px;height:10px;border-radius:50%;background:#C8102E;display:inline-block}
 .alertbar .btn.small{margin-left:4px}
@@ -100,6 +104,7 @@ tr.needreply td:first-child{box-shadow:inset 4px 0 0 #C8102E}
       <button class="btn ghost small" id="logoutBtn">Se déconnecter</button>
     </div>
     <div class="filters" id="filters"></div>
+    <div class="visits" id="visits" hidden></div>
     <div class="alertbar" id="alertbar" hidden></div>
     <div id="tableWrap" style="margin-top:14px"></div>
   </div>
@@ -357,6 +362,7 @@ async function autoRefresh(){
   markMessages();
 }
 setInterval(autoRefresh, 60000);
+setInterval(()=>{ if(!$("#panel").hidden && !document.hidden) loadVisits(); }, 300000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) autoRefresh(); });
 async function loadMessages(orderId, container){
   try{
@@ -368,6 +374,20 @@ async function loadMessages(orderId, container){
   }
 }
 
+
+/* Visites du site (GoatCounter). Les visites faites depuis cet appareil ne sont pas comptées. */
+try{ localStorage.setItem("skipgc","t"); }catch(e){}
+async function loadVisits(){
+  const box=$("#visits"), base="https://gravsdesign.goatcounter.com/counter/TOTAL.json";
+  const d=new Date(), iso=x=>x.toISOString().slice(0,10);
+  const week=new Date(d); week.setDate(d.getDate()-6);
+  const get=async q=>{ try{ const r=await fetch(base+q); if(!r.ok) return null; return (await r.json()).count; }catch(e){ return null; } };
+  const [today,w,total]=await Promise.all([get("?start="+iso(d)), get("?start="+iso(week)), get("")]);
+  if(today==null && w==null && total==null){ box.hidden=true; return; }
+  const v=x=>x==null?"–":String(x);
+  box.innerHTML=`<span class="vt">👀 Visites du site</span><span><b>${v(today)}</b> aujourd'hui</span><span><b>${v(w)}</b> sur 7 jours</span><span><b>${v(total)}</b> au total</span><a href="https://gravsdesign.goatcounter.com/" target="_blank" rel="noopener">Détails</a>`;
+  box.hidden=false;
+}
 async function loadOrders(){
   try{
     const me = await api("/api/me");
@@ -375,7 +395,7 @@ async function loadOrders(){
     $("#loginBox").hidden=true; $("#panel").hidden=false;
     const data = await api("/api/admin/orders");
     ORDERS = data.orders||[];
-    renderFilters(); renderTable();
+    renderFilters(); renderTable(); loadVisits();
   }catch(ex){
     setToken(null);
     $("#loginBox").hidden=false; $("#panel").hidden=true;
