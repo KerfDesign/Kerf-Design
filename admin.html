@@ -153,8 +153,9 @@ function atelierOrderText(o){
   const mp = String(o.mode_paiement||"");
   const moyen = /carte|stripe|cb/i.test(mp) ? "Stripe (CB)" : /espece|cash/i.test(mp) ? "Espèces" : (mp || "Espèces");
   const desc = parseGkData(o.description).clean;
-  const relaisM = desc.match(/Point relais\s*:\s*(.+)/i);
-  const domM = !relaisM && desc.match(/Adresse(?: de facturation)?\s*:\s*(.+)/i);
+  const relaisM = desc.match(/^Point relais\s*:\s*(.+)/im);
+  const domM = !relaisM && desc.match(/^Adresse(?: \(= facturation\))?\s*:\s*(.+)/im);   // adresse de livraison, jamais celle de facturation
+  const mainPropre = /^Retrait en main propre\s*$/im.test(desc);
   const lignes = [
     `Nom: ${o.nom||""}`,
     `Email: ${o.email||""}`,
@@ -162,6 +163,7 @@ function atelierOrderText(o){
   ];
   if(relaisM){ lignes.push(`Livraison: Point relais`, `Point relais: ${relaisM[1].trim()}`); }
   else if(domM){ lignes.push(`Livraison: Domicile`, `Adresse: ${domM[1].trim()}`); }
+  else if(mainPropre){ lignes.push(`Livraison: Retrait en main propre`); }
   lignes.push(
     `Produit: Commande du site${o.numero?" "+o.numero:""} | ${desc.replace(/\n+/g," / ")} | 1 x ${Number(o.montant)||0}`,
     `Paiement: ${moyen}`,
