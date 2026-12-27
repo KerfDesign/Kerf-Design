@@ -16,6 +16,16 @@
     "titre": "Porte-clé en inox « J'ai toujours raison »"
   },
   {
+    "photo": "photos/exemple-panneau-bienvenue.webp",
+    "titre": "Panneau de bienvenue sur trépied",
+    "exemple": true
+  },
+  {
+    "photo": "photos/exemple-livre-dor.webp",
+    "titre": "Livre d'or à anneaux",
+    "exemple": true
+  },
+  {
     "photo": "photos/inox-poils-obeissance.webp",
     "titre": "Pièce en inox « 100 % poils, 0 % obéissance »"
   },
