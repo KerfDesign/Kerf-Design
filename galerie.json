@@ -24,12 +24,17 @@
     "titre": "Classeur de maths ouvert, avec règle, équerre et rapporteur"
   },
   {
-    "photo": "photos/exemple-panneau-bienvenue.webp",
+    "photo": "photos/exemple-panneau-fleurs.webp",
     "titre": "Panneau de bienvenue sur trépied",
     "exemple": true
   },
   {
-    "photo": "photos/exemple-livre-dor.webp",
+    "photo": "photos/exemple-plan-de-table.webp",
+    "titre": "Plan de table",
+    "exemple": true
+  },
+  {
+    "photo": "photos/exemple-livre-dor-fleurs.webp",
     "titre": "Livre d'or à anneaux",
     "exemple": true
   },

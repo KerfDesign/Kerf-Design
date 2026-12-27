@@ -452,13 +452,13 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
 @media (max-width:820px){.evune{padding-block:28px}.evune .wrap{grid-template-columns:1fr;gap:20px}.evune .btn{flex:1 1 auto;justify-content:center}.evbande{grid-template-columns:112px 1fr}.evbande img{max-height:none;position:absolute;inset:0;min-height:0}.evbande{position:relative}.evbande>span{grid-column:2}.evbande img{width:112px}.catmenu{position:static}.catmenu .catlist{left:16px;right:16px;width:auto;min-width:0;max-width:none;max-height:calc(100dvh - 130px);overflow-y:auto}.catmenu .catlist>*{flex:none}.evbande>span{padding:12px 14px}}
 /* exemples de présentation */
 .exemples{margin-top:44px;scroll-margin-top:110px}
-.exgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-@media (max-width:1000px){.exgrid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px;margin-inline:auto}}
+.exgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}.exgrid>*{flex:0 1 calc((100% - 36px)/3);min-width:0}
+@media (max-width:1000px){.exgrid{max-width:860px;margin-inline:auto}.exgrid>*{flex-basis:calc((100% - 18px)/2)}}
 .exphoto{position:relative}.exphoto img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in}
 .badgeex{position:absolute;left:12px;top:12px;background:var(--surface);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.82rem;color:var(--cut);box-shadow:var(--shadow)}
 .exemple .body p{color:var(--muted)}.exemple .btn{align-self:flex-start;margin-top:auto}
 .versgalerie{text-align:center;margin-top:24px}
-@media (max-width:560px){.exgrid{grid-template-columns:1fr}}
+@media (max-width:560px){.exgrid>*{flex-basis:100%}}
 /* accueil resserré */
 .promo{background:var(--ink);color:var(--bg);font-size:.92rem}
 .promo .wrap{display:flex;justify-content:center;gap:4px 16px;padding-block:7px;flex-wrap:wrap}
@@ -728,9 +728,11 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
         <div class="exgrid">
         <article class="card exemple"><div class="exphoto"><img src="photos/exemple-marque-place.webp" alt="Exemple de marque-place en bois découpé au prénom de Christine, posé sur une serviette, avec les prénoms des mariés et la date gravés sur le socle" loading="lazy" width="864" height="1152"><span class="badgeex">Exemple</span></div>
           <div class="body"><h3>Marque-place prénom</h3><p>Le prénom de votre invité, avec vos deux prénoms et votre date sur le socle.</p><a class="btn ghost wedbtn" data-formule="marqueplace" href="#">Demander un devis</a></div></article>
-        <article class="card exemple"><div class="exphoto"><img src="photos/exemple-panneau-bienvenue.webp" alt="Exemple de panneau de bienvenue en bois posé sur un trépied : Bienvenue au mariage de Erwan et Jessica" loading="lazy" width="864" height="1152"><span class="badgeex">Exemple</span></div>
-          <div class="body"><h3>Panneau de bienvenue</h3><p>À l'entrée de la salle, avec vos prénoms et le texte de votre choix. 40 × 60 cm, trépied compris.</p><a class="btn ghost wedbtn" data-formule="panneau" href="#">Demander un devis</a></div></article>
-        <article class="card exemple"><div class="exphoto"><img src="photos/exemple-livre-dor.webp" alt="Exemple de livre d'or en bois à quatre anneaux, avec les prénoms Erwan et Jessica sur la couverture" loading="lazy" width="864" height="1152"><span class="badgeex">Exemple</span></div>
+        <article class="card exemple"><div class="exphoto"><img src="photos/exemple-panneau-fleurs.webp" alt="Exemple de grand panneau de bienvenue en bois sur trépied, avec deux prénoms, des cœurs entrelacés et des fleurs des champs" loading="lazy" width="1050" height="1400"><span class="badgeex">Exemple</span></div>
+          <div class="body"><h3>Panneau de bienvenue</h3><p>À l'entrée de la salle, avec vos prénoms et le texte de votre choix. 40 × 60 cm, trépied compris. Autres tailles sur demande.</p><a class="btn ghost wedbtn" data-formule="panneau" href="#">Demander un devis</a></div></article>
+        <article class="card exemple"><div class="exphoto"><img src="photos/exemple-plan-de-table.webp" alt="Exemple de plan de table en bois sur trépied, avec six tables et le prénom des invités" loading="lazy" width="1050" height="1400"><span class="badgeex">Exemple</span></div>
+          <div class="body"><h3>Plan de table</h3><p>Vos invités, table par table, assorti à votre panneau de bienvenue.</p><a class="btn ghost wedbtn" data-formule="plandetable" href="#">Demander un devis</a></div></article>
+        <article class="card exemple"><div class="exphoto"><img src="photos/exemple-livre-dor-fleurs.webp" alt="Exemple de livre d'or en bois à quatre anneaux, avec deux prénoms, des cœurs entrelacés et des fleurs des champs sur la couverture" loading="lazy" width="1050" height="1400"><span class="badgeex">Exemple</span></div>
           <div class="body"><h3>Livre d'or</h3><p>Format A4, couverture à vos prénoms, 30 feuilles épaisses et reliure à 4 anneaux.</p><a class="btn ghost wedbtn" data-formule="livredor" href="#">Demander un devis</a></div></article>
         <article class="card exemple"><div class="exphoto"><img src="photos/exemple-prenoms-a-poser.webp" alt="Exemple de décoration en bois à poser : deux prénoms découpés, des cœurs, une date et des prénoms gravés sur le socle" loading="lazy" width="864" height="1152"><span class="badgeex">Exemple</span></div>
           <div class="body"><h3>Prénoms à poser</h3><p>Vos deux prénoms, votre date et, sur le socle, les prénoms de vos enfants. Pour un mariage ou un anniversaire de mariage.</p><a class="btn ghost wedbtn" data-formule="prenoms" href="#">Demander un devis</a></div></article>
@@ -2961,6 +2963,7 @@ renderFilters(); renderCatMenu(); renderAll(); renderReviews();
     evenement: {sujet:"Devis — Événement", corps:"Bonjour,\n\nJ'aimerais un devis pour un événement.\n\nType d'événement (mariage, baptême, communion, anniversaire…) : \nDate : \nNombre d'invités : \nCe que je souhaite (marque-places, panneau, plan de table, cadeau…) : \nMes idées : \n\nMerci !"},
     marqueplace: {sujet:"Devis — Marque-places prénom", corps:"Bonjour,\n\nJ'ai vu votre exemple de marque-place prénom et j'aimerais un devis.\n\nNombre de marque-places : \nTexte à graver sur le socle (prénoms, date) : \nDate de l'événement : \nMes idées ou changements : \n\nMerci !"},
     panneau: {sujet:"Devis — Panneau de bienvenue", corps:"Bonjour,\n\nJ'ai vu votre exemple de panneau de bienvenue et j'aimerais un devis.\n\nTexte à graver (prénoms, date…) : \nDate de l'événement : \nMes idées ou changements : \n\nMerci !"},
+    plandetable: {sujet:"Devis — Plan de table", corps:"Bonjour,\n\nJ'ai vu votre exemple de plan de table et j'aimerais un devis.\n\nNos prénoms : \nDate de l'événement : \nNombre de tables et d'invités : \nMes idées ou changements : \n\nMerci !"},
     livredor: {sujet:"Devis — Livre d'or", corps:"Bonjour,\n\nJ'ai vu votre exemple de livre d'or et j'aimerais un devis.\n\nPrénoms à graver sur la couverture : \nDate de l'événement : \nMes idées ou changements : \n\nMerci !"},
     classeur: {sujet:"Devis — Classeur de maths personnalisé", corps:"Bonjour,\n\nJ'aimerais un devis pour un classeur de maths personnalisé.\n\nPrénom et classe à graver : \nQuantité : \nPour quelle date : \nMes idées ou changements : \n\nMerci !"},
     prenoms: {sujet:"Devis — Prénoms à poser", corps:"Bonjour,\n\nJ'ai vu votre exemple de prénoms à poser et j'aimerais un devis.\n\nLes deux prénoms : \nDate à graver : \nPrénoms et années à graver sur le socle : \nTaille souhaitée : \nPour quelle date : \nMes idées ou changements : \n\nMerci !"},
