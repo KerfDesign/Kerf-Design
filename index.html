@@ -1854,7 +1854,7 @@ function renderStudio(){
   $("#presets").innerHTML = THEMES[D.theme].presets.map((pr,i)=>`<button type="button" data-pre="${i}">${esc(pr[2]?pr[0]:pr.filter(Boolean).join(" · "))}</button>`).join("");
   const f=D.faces[D.face];
   $("#optFont").innerHTML = FONTS.map((ft,i)=>`<button type="button" class="opt font" data-font="${i}" aria-pressed="${i===f.font}" style="font-family:${ft[2].includes('{s}')?"'Playfair Display', serif;font-style:italic;font-weight:700":ft[2]}">${ft[1]}</button>`).join("");
-  const rang = k => k==="aucun"?0:isZod(k)?1:isFin(k)?2:3, titres=["","Signes astrologiques","Trait fin","Gravure ancienne"]; let dernier=0;
+  const rang = k => k==="aucun"?0:isZod(k)?1:isFin(k)?2:3, titres=["","Signes astrologiques","Motif fin","Motif design"]; let dernier=0;
   $("#optMotif").innerHTML = Object.entries(MOTIFS).filter(([k])=>!isZod(k)||D.theme==="astro"||isZod(f.motif)).sort((a,b)=>rang(a[0])-rang(b[0])).map(([k,d])=>`${rang(k)!==dernier&&(dernier=rang(k))?`<b class="mgrp">${titres[dernier]}</b>`:""}<button type="button" class="opt${isZod(k)?" zod":""}" data-motif="${k}" aria-pressed="${k===f.motif}" aria-label="Motif ${ZODIAQUE[k]||MOTIF_NOMS[k]||k}" title="${ZODIAQUE[k]||MOTIF_NOMS[k]||""}">${d?(isZod(k)?`<svg viewBox="${zView(k)}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>${ZODIAQUE[k]}</small>`:`<img src="${motifImg(k)}" alt="" width="60" height="60" draggable="false">`):"Aucun"}</button>`).join("");
   document.querySelectorAll("[data-face]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.face===D.face));
   $("#t1").value=f.text1; $("#t2").value=f.text2;
@@ -1891,7 +1891,7 @@ function describeFace(f){
   const parts=[];
   if(f.photo) parts.push(`photo + ${eur(PHOTO_SUP)} `.trimEnd());
   if(f.text1||f.text2) parts.push(`texte « ${[f.text1,f.text2].filter(Boolean).join(" / ")} » en écriture ${FONTS[f.font][1].toLowerCase()}`);
-  if(f.motif&&f.motif!=="aucun"&&!f.photo) parts.push(isZod(f.motif)?`signe astrologique ${ZODIAQUE[f.motif]}`:isFin(f.motif)?`motif trait fin « ${FINS[f.motif]} »`:`motif ${f.motif}`);
+  if(f.motif&&f.motif!=="aucun"&&!f.photo) parts.push(isZod(f.motif)?`signe astrologique ${ZODIAQUE[f.motif]}`:isFin(f.motif)?`motif fin « ${FINS[f.motif]} »`:`motif ${f.motif}`);
   return parts.join(", ")||"vierge";
 }
 $("#addCustom").addEventListener("click",()=>{
