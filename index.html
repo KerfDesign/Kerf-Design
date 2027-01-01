@@ -2577,7 +2577,7 @@ $("#cartList").addEventListener("click",e=>{
   else if(dec){const i=+dec.dataset.dec;const l=cart[i];l.qty--;if(l.names)l.names.pop();if(l.qty<=0)cart.splice(i,1);}
   else return; save(); renderAll();
 });
-$("#cartList").addEventListener("input",e=>{const el=e.target;if(el.dataset.l==null)return;cart[+el.dataset.l].names[+el.dataset.n]=el.value;save();});
+$("#cartList").addEventListener("input",e=>{const el=e.target;if(el.dataset.l==null)return;cart[+el.dataset.l].names[+el.dataset.n]=el.value;save();renderAcct();});
 $("#cartFoot").addEventListener("click",e=>{if(e.target.id==="toOrder")closeCart();});
 function openCart(){$("#cart").hidden=false;$("#scrim").hidden=false;$("#closeCart").focus();}
 function closeCart(){$("#cart").hidden=true;$("#scrim").hidden=true;}
@@ -2688,7 +2688,11 @@ $("#fCadeau").addEventListener("change",renderShip);
 $("#fAutreAdr").addEventListener("change",renderShip);
 
 /* ===== compte client (connexion / création à la commande) ===== */
-let gkUser = null, acctMode = "new";
+let gkUser = null, acctMode = "new", acctForce = false;
+/* Compte obligatoire seulement pour une commande personnalisée : création sur mesure
+   (plaque, atelier, boule, marque-page) ou prénom / texte écrit dans le panier. */
+const lignePerso = l => l.custom ? !l.giftcard : (l.names||[]).some(n=>n.trim());
+const compteRequis = () => acctForce || cart.some(lignePerso);
 function gkSetToken(t){ try{ t?localStorage.setItem("gk_token",t):localStorage.removeItem("gk_token"); }catch(e){} }
 function gkGetToken(){ try{ return localStorage.getItem("gk_token"); }catch(e){ return null; } }
 async function gkApi(path, body){
@@ -2711,8 +2715,11 @@ function renderAcct(){
     if(gkUser) $("#acctWho").textContent = gkUser.nom ? `${gkUser.nom} (${gkUser.email})` : gkUser.email;
     return;
   }
+  const requis = compteRequis();
   document.querySelectorAll("#acctTabs [data-acct]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.acct===acctMode));
-  $("#acctNote").textContent = acctMode==="new" ? "Votre compte nous permet de vous joindre : si votre photo est trop floue, nous vous en demandons une plus nette avant de graver, et vous l'envoyez depuis « Mon compte »." : "Connectez-vous : vos coordonnées se rempliront automatiquement.";
+  $("#acctTabs [data-acct=new]").textContent = requis ? "Nouveau client" : "Sans compte";
+  $("#acctPassWrap").hidden = !requis && acctMode==="new";
+  $("#acctNote").textContent = acctMode==="new" ? (requis ? "Votre commande est personnalisée : le compte nous permet de vous joindre avant de graver, par exemple pour une photo trop floue ou un texte à vérifier." : "Pas besoin de compte pour cette commande : votre e-mail suffit.") : "Connectez-vous : vos coordonnées se rempliront automatiquement.";
   $("#acctPassHelp").textContent = acctMode==="new" ? "(8 caractères minimum)" : "";
   $("#fPass").autocomplete = acctMode==="new" ? "new-password" : "current-password";
   $("#acctLoginBtn").hidden = acctMode!=="login";
@@ -2767,7 +2774,7 @@ $("#orderForm").addEventListener("submit",async e=>{
   const missing=cart.some(l=>{if(l.custom)return false;const p=byId(l.id);return p.perso&&!p.optional&&l.names.some(n=>!n.trim());});
   if(missing) problems.push("un prénom n'est pas rempli dans le panier");
   if(!$("#fCgv").checked) problems.push("cochez la case d'acceptation des CGV");
-  const acctActive = !!API_BASE && !gkUser, pass = $("#fPass").value;
+  const acctActive = !!API_BASE && !gkUser && (compteRequis() || acctMode==="login"), pass = $("#fPass").value;
   if(acctActive){
     if(!pass) problems.push(acctMode==="new" ? "choisissez un mot de passe pour votre compte" : "indiquez votre mot de passe pour vous connecter");
     else if(acctMode==="new" && pass.length<8) problems.push("le mot de passe doit faire au moins 8 caractères");
@@ -2872,7 +2879,11 @@ $("#rvPayCard").addEventListener("click", async ()=>{
   const base=location.href.split("#")[0].split("?")[0];
   try{
     localStorage.setItem("gkPendingOrder", JSON.stringify({txt, nom:o.nom, tel:o.tel, mail:$("#fMail").value.trim(), total}));
-    gkCreateOrder(txt+await commandeDataBlock(), o.nom, o.tel, $("#fMail").value.trim(), total, "carte", await giftcardExtra(o.disc||0));
+    const enregistree = await gkCreateOrder(txt+await commandeDataBlock(), o.nom, o.tel, $("#fMail").value.trim(), total, "carte", await giftcardExtra(o.disc||0));
+    if(!enregistree && !gkUser){   // commande sans compte refusée : on ne fait pas payer, on propose le compte
+      localStorage.removeItem("gkPendingOrder"); btn.disabled=false; btn.textContent=oldLabel; $("#revueDlg").close();
+      acctForce=true; renderAcct(); $("#formErr").textContent="Votre commande n'a pas pu être enregistrée sans compte, et rien n'a été payé. Choisissez un mot de passe, puis validez à nouveau."; $("#formErr").hidden=false; $("#commander").scrollIntoView({block:"start"}); return;
+    }
     const r=await fetch(SHOP.stripeWorker, {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({
@@ -2995,7 +3006,7 @@ $("#wdCopy").addEventListener("click",()=>copyFrom($("#wdText"),"Déclaration co
 if(new URLSearchParams(location.search).get("merci")==="retractation"){ const d=$("#renoncer"); d.open=true; $("#wdForm").hidden=true; $("#wdDone").hidden=false; $("#wdText").hidden=true; $("#wdCopy").hidden=true; $("#wdDone .note").textContent="Votre demande a bien été envoyée. Nous vous adressons un accusé de réception très vite."; setTimeout(()=>d.scrollIntoView(),300); }
 /* ===== divers ===== */
 let tt; function toast(m){const el=$("#toast");el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1900);}
-function renderAll(){renderGrid();renderCart();renderShip();}
+function renderAll(){renderGrid();renderCart();renderShip();renderAcct();}
 document.querySelectorAll("[data-port]").forEach(e=>e.textContent=eur(SHOP.portOffert));
 renderFilters(); renderCatMenu(); renderAll(); renderReviews();
 (function(){
