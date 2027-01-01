@@ -1068,8 +1068,8 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
           <div class="tbl"><table>
             <thead><tr><th>Mode</th><th>Tarif</th><th>Précisions</th></tr></thead>
             <tbody>
-              <tr><td>Point relais (Mondial Relay)</td><td class="num">3,50 €</td><td>Livraison offerte dès 40 € d'achat. Le client choisit son point relais à la commande.</td></tr>
-              <tr><td>Livraison à domicile (Colissimo)</td><td class="num">6,50 €</td><td>Livraison offerte dès 40 € d'achat. À l'adresse indiquée à la commande.</td></tr>
+              <tr><td>Point relais (Mondial Relay)</td><td class="num">3,50 €</td><td>Livraison offerte dès 39 € d'achat. Le client choisit son point relais à la commande.</td></tr>
+              <tr><td>Livraison à domicile (Colissimo)</td><td class="num">6,50 €</td><td>Livraison offerte dès 39 € d'achat. À l'adresse indiquée à la commande.</td></tr>
               <tr><td>Remise en main propre</td><td class="num">gratuit</td><td>En Centre Finistère, lieu et heure convenus ensemble. Le déplacement de l'acheteur est à ses frais.</td></tr>
             </tbody>
           </table></div>
@@ -1179,7 +1179,7 @@ const SHOP = {
     {id:"domicile", label:"Livraison à domicile (Colissimo)", prix:6.50, delai:"fabrication et livraison entre 1 et 2 semaines"},
     {id:"retrait",  label:"Remise en main propre (Centre Finistère, déplacement à vos frais)", prix:0, delai:"sur rendez-vous, entre 1 et 2 semaines"}
   ],
-  portOffert: 40,
+  portOffert: 39,
   mondialRelayCode: "CC247FAG", // code enseigne Mondial Relay (8 caractères, ex. "CC12AB34") : dès qu'il est rempli, le client choisit son point relais sur une carte
   envoi: "message",    // "formsubmit" sur GitHub : commandes et avis arrivent par e-mail
   email: "gravkrea.kerf@outlook.fr",  // adresse qui reçoit les commandes (FormSubmit)    // "netlify" sur le vrai site : commandes, photos et avis arrivent directement      // livraison offerte à partir de ce montant (mettre 0 pour désactiver)
