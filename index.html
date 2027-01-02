@@ -557,9 +557,9 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
       <p class="valsub">Des mots gravés, rien que pour vous deux. Commandez avant le <span data-shop="dateLimite"></span>.</p>
       <div class="valgrid">
         <article class="valcard"><img src="photos/pack-valentin-bois.webp" alt="Deux dessous de verre en bois qui s’emboîtent, avec deux médaillons ronds en bois" width="800" height="800"><div><h3>Pack bois</h3><p>2 dessous de verre qui s’emboîtent + 2 médaillons en bois</p><div class="valchoix" role="group" aria-label="Choisir le modèle"><button type="button" data-modele-pack="pack-bois" aria-pressed="true">Toi &amp; moi</button><button type="button" data-modele-pack="pack-bois-arbre" aria-pressed="false">L’arbre</button></div><div class="valrow"><b class="price">14,90 €</b><button type="button" class="btn primary" data-pack="pack-bois">Personnaliser</button></div></div></article>
-        <article class="valcard"><img src="photos/pack-valentin-ardoise.webp" alt="Deux dessous de verre en ardoise gravée, avec deux médaillons ronds en inox" width="800" height="800"><div><h3>Pack ardoise</h3><p>2 dessous de verre en ardoise + 2 médaillons en inox</p><div class="valchoix" role="group" aria-label="Choisir le modèle"><button type="button" data-modele-pack="pack-ardoise" aria-pressed="true">Un de chaque</button><button type="button" data-modele-pack="pack-ardoise-carre" aria-pressed="false">Carrés</button><button type="button" data-modele-pack="pack-ardoise-rond" aria-pressed="false">Ronds</button></div><div class="valrow"><b class="price">24,90 €</b><button type="button" class="btn primary" data-pack="pack-ardoise">Personnaliser</button></div></div></article>
+        <article class="valcard"><img src="photos/pack-valentin-ardoise.webp" alt="Deux dessous de verre en ardoise gravée, avec deux porte-clés en forme de cœur en inox" width="800" height="800"><div><h3>Pack ardoise</h3><p>2 dessous de verre en ardoise + 2 porte-clés cœur en inox</p><div class="valchoix" role="group" aria-label="Choisir le modèle"><button type="button" data-modele-pack="pack-ardoise" aria-pressed="true">Un de chaque</button><button type="button" data-modele-pack="pack-ardoise-carre" aria-pressed="false">Carrés</button><button type="button" data-modele-pack="pack-ardoise-rond" aria-pressed="false">Ronds</button></div><div class="valrow"><b class="price">24,90 €</b><button type="button" class="btn primary" data-pack="pack-ardoise">Personnaliser</button></div></div></article>
       </div>
-      <p class="note valnote">Textes au choix sur les dessous de verre et les médaillons, sans supplément. Aperçu, chaque pièce est gravée à la commande.</p>
+      <p class="note valnote">Textes au choix sur chaque pièce, sans supplément. Aperçu, chaque pièce est gravée à la commande.</p>
     </div>
   </section>
   <script>if(new Date()>=new Date(2027,1,15))document.getElementById("saint-valentin").remove()</script>
@@ -1562,7 +1562,7 @@ const PRODUCTS = [
   ["pack-ardoise","ardoise, un carré et un rond",24.9,"ardoise","Un « Bon pour un massage relaxant » carré et un « Grand cru de notre histoire » rond."],
   ["pack-ardoise-carre","ardoise, deux carrés",24.9,"ardoise","Deux dessous de verre carrés « Bon pour un massage relaxant »."],
   ["pack-ardoise-rond","ardoise, deux ronds",24.9,"ardoise","Deux dessous de verre ronds « Grand cru de notre histoire »."]
-  ].map(([id,n,price,mat,d])=>({id, cat:"valentin", name:"Pack Saint-Valentin "+n, price, img:"photos/pack-valentin-"+id.slice(5)+".webp", perso:true, optional:true, champ:"Vos prénoms ou vos mots", spec:mat==="bois"?"2 dessous de verre + 2 médaillons · bois":"2 dessous de verre ardoise 10 cm + 2 médaillons inox", desc:d+" Tous les textes se changent, sans supplément."})) : []),
+  ].map(([id,n,price,mat,d])=>({id, cat:"valentin", name:"Pack Saint-Valentin "+n, price, img:"photos/pack-valentin-"+id.slice(5)+".webp", perso:true, optional:true, champ:"Vos prénoms ou vos mots", spec:mat==="bois"?"2 dessous de verre + 2 médaillons · bois":"2 dessous de verre ardoise 10 cm + 2 porte-clés cœur inox", desc:d+" Tous les textes se changent, sans supplément."})) : []),
   {id:"moto-bois", cat:"demande", name:"Votre moto en bois", price:14.9, objet:true, img:"photos/realisation-moto-etagere-carre.webp", tuile:"photos/realisation-moto-etagere.webp", spec:"Tilleul · environ 12 cm de long, 8 à 9 cm de haut · sur son socle, texte gravé + 2 € · aussi pour une voiture, un tracteur, un camion…", desc:"Un petit cadeau pour un passionné, petit ou grand. Gravé et découpé d'après votre photo."},
   {id:"classeur-maths", cat:"divers", name:"Classeur de maths simple", price:19.9, perso:true, etiq:"Prénom et classe", exemple:"ex. Léa, 6ème", img:"photos/classeur-maths-ferme.webp", spec:"Bois · prénom et classe gravés · 10 feuilles Canson, rechargeable en feuilles de classeur · sans les instruments", desc:"Les tables de multiplication à l'intérieur. Les anneaux s'ouvrent et acceptent les feuilles de classeur perforées du commerce. Sans la règle, l'équerre et le rapporteur."},
   {id:"classeur-maths-complet", cat:"divers", name:"Classeur de maths complet", price:24.9, perso:true, etiq:"Prénom et classe", exemple:"ex. Léa, 6ème", img:"photos/classeur-maths-ouvert.webp", vues:[["Ouvert","photos/classeur-maths-ouvert.webp"],["Fermé","photos/classeur-maths-ferme.webp"]], spec:"Bois · prénom et classe gravés · règle, équerre et rapporteur en bois · 10 feuilles Canson, rechargeable en feuilles de classeur", desc:"Les tables de multiplication et une place pour chaque instrument à l'intérieur. Les anneaux s'ouvrent et acceptent les feuilles de classeur perforées du commerce."},
@@ -2178,10 +2178,10 @@ const PK_PIECES = {
   moi:{img:"bois-moi", w:1196, h:997, nom:"droite", champs:[["t","Dans le cœur","Moi",14],["h","Phrase du bas","Non, à la folie !",40]]},
   arbreg:{img:"arbre-g", w:822, h:703, nom:"gauche", champs:[["h","Phrase sous l'arbre","Deux âmes, un même chemin",38]]},
   arbred:{img:"arbre-d", w:859, h:729, nom:"droite", champs:[["h","Phrase sous l'arbre","Pour toujours et au-delà",38]]},
-  inox:{img:"medaillon-inox", w:962, h:958, champs:[["t","Texte","",45]]},
+  inox:{img:"porte-cles-coeur", w:972, h:1463, champs:[["t","Texte","",45]]},
   bois:{img:"medaillon-bois", w:962, h:958, champs:[["t","Texte","",45]]}
 };
-const PK_MED = {ardoise:["Je t'aime plus que toi","Non, c'est moi !"], bois:["Mon cœur est à toi","Et le mien aussi"]};
+const PK_MED = {ardoise:["Mon cœur est à toi","Et le mien aussi"], bois:["Mon cœur est à toi","Et le mien aussi"]};
 const PK_DEPART = {"pack-bois":["toi","moi"],"pack-bois-arbre":["arbreg","arbred"],"pack-ardoise":["carre","rond"],"pack-ardoise-carre":["carre","carre"],"pack-ardoise-rond":["rond","rond"]};
 const pkDefaut = f => Object.fromEntries(PK_PIECES[f].champs.map(c=>[c[0],c[2]]));
 let PK = null;   // {id, mat, pieces:[{f,v}], med:[texte,texte], li}
@@ -2210,7 +2210,8 @@ function pkSVG(f,v){
   else if(f==="rond") g=pkArc(v.h,416,false,76,S,1120)+pkTexte(v.a,390,576,270,92,N)+pkTexte("&",612,576,90,84,N)+pkTexte(v.z,825,576,250,92,N)+pkTexte((v.a||"").trim().charAt(0).toUpperCase(),584,386,60,60,N)+pkTexte("&",632,420,40,36,N)+pkTexte((v.z||"").trim().charAt(0).toUpperCase(),650,464,60,54,N)+pkTexte(v.t,600,672,650,100,S)+pkTexte(v.m,600,806,330,62,S,{lignes:2,haut:140,inter:1.2})+pkArc(v.l,420,true,44,S,1060)+pkArc(v.b,478,true,52,S,760);
   else if(f==="toi"||f==="moi"){ c="#4A2E1B"; g=f==="toi"?pkTexte(v.h,440,122,560,90,K,{lignes:2,haut:190})+pkTexte(v.t,448,585,300,128,K):pkTexte(v.t,735,430,290,128,K)+pkTexte(v.h,745,882,560,86,K,{lignes:2,haut:180}); }
   else if(f==="arbreg"||f==="arbred"){ c="#57432B"; g=f==="arbreg"?pkTexte(v.h,355,618,520,46,K,{rot:-2}):pkTexte(v.h,495,638,470,46,K,{rot:3.5}); }
-  else { c=f==="inox"?"#1B1C1E":"#43281A"; g=pkTexte(v.t,481,478,690,140,M,{lignes:3,haut:390,inter:1.38})+`<path transform="translate(481 752) scale(.95)" d="M0 62C-40 32-58 12-58-10-58-30-44-42-28-42-14-42-5-34 0-22 5-34 14-42 28-42 44-42 58-30 58-10 58 12 40 32 0 62Z"/>`; }
+  else if(f==="inox"){ c="#1F2124"; g=pkTexte(v.t,486,905,740,150,M,{lignes:3,haut:330,inter:1.3})+`<path transform="translate(500 1262) scale(1.5)" d="M0 62C-40 32-58 12-58-10-58-30-44-42-28-42-14-42-5-34 0-22 5-34 14-42 28-42 44-42 58-30 58-10 58 12 40 32 0 62Z"/>`; }
+  else { c="#43281A"; g=pkTexte(v.t,481,478,690,140,M,{lignes:3,haut:390,inter:1.38})+`<path transform="translate(481 752) scale(.95)" d="M0 62C-40 32-58 12-58-10-58-30-44-42-28-42-14-42-5-34 0-22 5-34 14-42 28-42 44-42 58-30 58-10 58 12 40 32 0 62Z"/>`; }
   return `<svg viewBox="0 0 ${P.w} ${P.h}" role="img" aria-label="Aperçu de la pièce"><image href="photos/pack/${P.img}.webp" width="${P.w}" height="${P.h}"/><g fill="${c}" opacity=".93">${g}</g></svg>`;
 }
 const pkMedForme = () => PK.mat==="ardoise"?"inox":"bois";
@@ -2228,7 +2229,7 @@ function renderPack(){
   $("#pkBody").innerHTML = `<div class="pkforme" role="group" aria-label="${bois?"Modèle":"Forme des dessous de verre"}">${choix.map(([id,t])=>`<button type="button" class="opt" data-pkm="${id}" aria-pressed="${PK.id===id}">${t}</button>`).join("")}</div>`
     + PK.pieces.map((p,i)=>{ const C=PK_PIECES[p.f].champs, x=C.filter(c=>c[4]);
       return `<div class="pkbloc"><h3>${bois?`Dessous de verre ${i+1}`:`${i+1}. ${p.f==="carre"?"Carré « Bon pour »":"Rond « Grand cru »"}`}</h3><div class="pkvue" id="pkv${i}">${pkSVG(p.f,p.v)}</div>${C.filter(c=>!c[4]).map(c=>pkChamp(i,c,p.v[c[0]])).join("")}${x.length?`<details><summary>Changer aussi les autres lignes</summary>${x.map(c=>pkChamp(i,c,p.v[c[0]])).join("")}</details>`:""}</div>`; }).join("")
-    + `<div class="pkbloc"><h3>Médaillons en ${bois?"bois":"métal"}</h3><div class="pkduo">${PK.med.map((t,i)=>`<div><div class="pkvue" id="pkv${i+2}">${pkSVG(pkMedForme(),{t})}</div><label class="pkchamp">Médaillon ${i+1}<textarea rows="3" maxlength="45" data-pki="${i+2}" data-pkc="t">${esc(t)}</textarea></label></div>`).join("")}</div></div>`;
+    + `<div class="pkbloc"><h3>${bois?"Médaillons en bois":"Porte-clés cœur en inox"}</h3><div class="pkduo">${PK.med.map((t,i)=>`<div><div class="pkvue" id="pkv${i+2}">${pkSVG(pkMedForme(),{t})}</div><label class="pkchamp">${bois?"Médaillon":"Porte-clés"} ${i+1}<textarea rows="3" maxlength="45" data-pki="${i+2}" data-pkc="t">${esc(t)}</textarea></label></div>`).join("")}</div></div>`;
 }
 $("#pkBody").addEventListener("input",e=>{ const d=e.target.dataset; if(d.pkc==null) return; const i=+d.pki, v=e.target.value.replace(/\s*\n\s*/g," ");
   if(i>1) PK.med[i-2]=v; else PK.pieces[i].v[d.pkc]=v;
@@ -2241,7 +2242,7 @@ $("#pkAdd").addEventListener("click",()=>{
   const pieces=PK.pieces.map(p=>({f:p.f,v:Object.fromEntries(Object.entries(p.v).map(([k,t])=>[k,net(t)]))})), med=PK.med.map(net);
   const change=pieces.some(p=>{const d=pkDefaut(p.f);return Object.keys(d).some(k=>d[k]!==p.v[k]);})||med.some((t,i)=>t!==PK_MED[PK.mat][i]);
   const id=ard?(pieces[0].f!==pieces[1].f?"pack-ardoise":pieces[0].f==="carre"?"pack-ardoise-carre":"pack-ardoise-rond"):PK.id;
-  const desc=pieces.map((p,i)=>`Dessous de verre ${i+1}${ard?` (${PK_PIECES[p.f].nom})`:""} :\n`+PK_PIECES[p.f].champs.map(c=>`  ${c[1].replace("…","")} : ${p.v[c[0]]?`« ${p.v[c[0]]} »`:"(rien)"}`).join("\n")).concat(med.map((t,i)=>`Médaillon ${ard?"métal":"bois"} ${i+1} : ${t?`« ${t} »`:"(rien)"}`)).join("\n");
+  const desc=pieces.map((p,i)=>`Dessous de verre ${i+1}${ard?` (${PK_PIECES[p.f].nom})`:""} :\n`+PK_PIECES[p.f].champs.map(c=>`  ${c[1].replace("…","")} : ${p.v[c[0]]?`« ${p.v[c[0]]} »`:"(rien)"}`).join("\n")).concat(med.map((t,i)=>`${ard?"Porte-clés cœur inox":"Médaillon bois"} ${i+1} : ${t?`« ${t} »`:"(rien)"}`)).join("\n");
   const l={custom:true, uid:"k"+Date.now(), qty:1, price:byId(id).price, perso:change, label:byId(id).name, desc, thumb:byId(id).img, pack:{id,mat:PK.mat,pieces,med}};
   if(PK.li!=null&&cart[PK.li]){ l.qty=cart[PK.li].qty; l.uid=cart[PK.li].uid; cart[PK.li]=l; } else cart.push(l);
   save(); renderAll(); $("#pkDlg").close(); openCart();
