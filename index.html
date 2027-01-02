@@ -1,4 +1,6 @@
-<!doctype html><html lang="fr"><head><meta charset=utf8><title>Grav's Design by Kerf — Gravure laser personnalisée, fait main en Finistère</title><meta name="description" content="Grav's Design by Kerf, la marque de la société Kerf Design : médaillons et porte-clés en inox avec photo, plaques personnalisées, jeux bretons en bois. Gravure et découpe laser faites main en Centre Finistère."><link rel="canonical" href="https://gravsdesign.fr/"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Grav's Design by Kerf"><meta property="og:title" content="Grav's Design by Kerf — Gravure laser personnalisée, fait main en Finistère"><meta property="og:description" content="Grav's Design by Kerf, la marque de la société Kerf Design : médaillons et porte-clés en inox avec photo, plaques personnalisées, jeux bretons en bois. Gravure et découpe laser faites main en Centre Finistère."><meta property="og:url" content="https://gravsdesign.fr/"><meta property="og:image" content="https://gravsdesign.fr/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* personnalisation des packs */
+<!doctype html><html lang="fr"><head><meta charset=utf8><title>Grav's Design by Kerf — Gravure laser personnalisée, fait main en Finistère</title><meta name="description" content="Grav's Design by Kerf, la marque de la société Kerf Design : médaillons et porte-clés en inox avec photo, plaques personnalisées, jeux bretons en bois. Gravure et découpe laser faites main en Centre Finistère."><link rel="canonical" href="https://gravsdesign.fr/"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Grav's Design by Kerf"><meta property="og:title" content="Grav's Design by Kerf — Gravure laser personnalisée, fait main en Finistère"><meta property="og:description" content="Grav's Design by Kerf, la marque de la société Kerf Design : médaillons et porte-clés en inox avec photo, plaques personnalisées, jeux bretons en bois. Gravure et découpe laser faites main en Centre Finistère."><meta property="og:url" content="https://gravsdesign.fr/"><meta property="og:image" content="https://gravsdesign.fr/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;opacity:0;overflow:hidden}.vh:focus-visible+*{outline:2px solid #7D1029}
+#objVue[hidden]{display:none!important}
+/* personnalisation des packs */
 .pkintro{margin:0 0 6px;line-height:1.45}.pkbloc{background:#FFF9F2;border:1px solid #E0CDB6;border-radius:14px;padding:14px;margin-top:14px}
 .guide .pkbloc h3{margin:0 0 10px}.pkforme{display:flex;gap:8px;margin-bottom:10px}.pkforme .opt{flex:1;padding:8px 6px;white-space:nowrap;justify-content:center;background:#fff;border-radius:999px}.guide .pkforme .opt[aria-pressed=true]{background:#7D1029;border-color:#7D1029;color:#fff}
 .pkvue svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 12px;filter:drop-shadow(0 6px 10px rgba(45,30,22,.3))}
@@ -957,6 +959,21 @@ footer.site{border-top:0;padding-block:0 28px;background:transparent}
     </div>
   </div>
 </dialog>
+<dialog class="guide bdlg" id="objDlg" aria-labelledby="objT" style="max-width:520px">
+  <form method="dialog" class="gclose"><button aria-label="Fermer">×</button></form>
+  <h2 id="objT">Votre photo, en bois</h2>
+  <div class="bsform">
+    <p class="note" style="margin:0">Une moto, une voiture, un tracteur, un camion… gravé et découpé en tilleul, environ 12 cm de long et 8 à 9 cm de haut, posé sur son socle.</p>
+    <div><span class="bslab">Votre photo</span>
+      <img id="objVue" alt="Votre photo" hidden style="display:block;width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#FFF9F2;margin-bottom:8px">
+      <label class="btn ghost" for="objPhoto" id="objLab" style="min-height:46px;display:inline-flex;margin:0">Choisir une photo</label><input type="file" id="objPhoto" accept="image/*" class="vh">
+      <p class="note" style="margin:8px 0 0">Prise de côté, nette, avec le véhicule en entier. Si elle ne convient pas, nous vous en demandons une autre avant de graver.</p></div>
+    <div class="fld"><label for="objTxt">Texte sur le socle <small>(facultatif, + 2 €)</small></label><input type="text" id="objTxt" maxlength="30" placeholder="ex. Loulou - 600 Hornet" autocomplete="off"></div>
+    <p class="note" id="objErr" role="alert" hidden style="margin:0;color:#B3261E;font-weight:700"></p>
+    <div class="livepr"><span class="big" id="objPrix"></span><button type="button" class="btn primary" id="objAdd" style="border:0">Ajouter au panier</button></div>
+    <a class="wedbtn" data-formule="realisation" href="#" style="color:inherit;font-weight:700;min-height:40px;display:inline-flex;align-items:center">Une autre taille ou une autre idée ? Demander un devis</a>
+  </div>
+</dialog>
 <dialog class="guide bdlg" id="giftDlg" aria-labelledby="giftT" style="max-width:520px">
   <form method="dialog" class="gclose"><button aria-label="Fermer">×</button></form>
   <p class="gkick">Carte cadeau</p>
@@ -1546,7 +1563,7 @@ const PRODUCTS = [
   ["pack-ardoise-carre","ardoise, deux carrés",24.9,"ardoise","Deux dessous de verre carrés « Bon pour un massage relaxant »."],
   ["pack-ardoise-rond","ardoise, deux ronds",24.9,"ardoise","Deux dessous de verre ronds « Grand cru de notre histoire »."]
   ].map(([id,n,price,mat,d])=>({id, cat:"valentin", name:"Pack Saint-Valentin "+n, price, img:"photos/pack-valentin-"+id.slice(5)+".webp", perso:true, optional:true, champ:"Vos prénoms ou vos mots", spec:mat==="bois"?"2 dessous de verre + 2 médaillons · bois":"2 dessous de verre ardoise 10 cm + 2 médaillons inox", desc:d+" Tous les textes se changent, sans supplément."})) : []),
-  {id:"moto-bois", cat:"demande", name:"Votre moto en bois", price:0, devis:"realisation", img:"photos/realisation-moto-etagere-carre.webp", tuile:"photos/realisation-moto-etagere.webp", spec:"Bois · gravée et découpée · socle au texte de votre choix", desc:"Réalisée à partir d'une photo, posée sur son socle avec le nom et le modèle. Une voiture, un tracteur, un camion ? Demandez-nous !"},
+  {id:"moto-bois", cat:"demande", name:"Votre moto en bois", price:14.9, objet:true, img:"photos/realisation-moto-etagere-carre.webp", tuile:"photos/realisation-moto-etagere.webp", spec:"Tilleul · environ 12 cm de long, 8 à 9 cm de haut · sur son socle, texte gravé + 2 € · aussi pour une voiture, un tracteur, un camion…", desc:"Un petit cadeau pour un passionné, petit ou grand. Gravé et découpé d'après votre photo."},
   {id:"classeur-maths", cat:"divers", name:"Classeur de maths simple", price:19.9, perso:true, etiq:"Prénom et classe", exemple:"ex. Léa, 6ème", img:"photos/classeur-maths-ferme.webp", spec:"Bois · prénom et classe gravés · 10 feuilles Canson, rechargeable en feuilles de classeur · sans les instruments", desc:"Les tables de multiplication à l'intérieur. Les anneaux s'ouvrent et acceptent les feuilles de classeur perforées du commerce. Sans la règle, l'équerre et le rapporteur."},
   {id:"classeur-maths-complet", cat:"divers", name:"Classeur de maths complet", price:24.9, perso:true, etiq:"Prénom et classe", exemple:"ex. Léa, 6ème", img:"photos/classeur-maths-ouvert.webp", vues:[["Ouvert","photos/classeur-maths-ouvert.webp"],["Fermé","photos/classeur-maths-ferme.webp"]], spec:"Bois · prénom et classe gravés · règle, équerre et rapporteur en bois · 10 feuilles Canson, rechargeable en feuilles de classeur", desc:"Les tables de multiplication et une place pour chaque instrument à l'intérieur. Les anneaux s'ouvrent et acceptent les feuilles de classeur perforées du commerce."},
   {id:"plaque", cat:"famille", name:"Plaque familiale", price:25, img:"photos/site/plaque-familiale.webp", plaque:true, spec:"3 tailles, dès 240 × 120 mm · photo, titre et prénoms sur anneaux", desc:"25 € jusqu'à 40 prénoms, 30 € jusqu'à 60, 40 € jusqu'à 80, + 1 €/prénom. Plus grand sur devis."},
@@ -1596,7 +1613,7 @@ const PRODUCTS = [
 ];
 const CATS = [["tout","Tout"],...(PRODUCTS.some(p=>p.cat==="valentin")?[["valentin","Saint-Valentin"]]:[]),["famille","Plaques familiales"],["inox","Inox personnalisé"],["dessous","Dessous de verre"],["breizh","Gamme Breizh"],["marque-pages","Marque-pages"],["religieux","Religieux"],["demande","Demandez vos réalisations"],["divers","Divers"],["cadeau","Cartes cadeaux"],["boules","Noël"]];
 const CATINFO = {
-  demande:{t:"Demandez vos réalisations", d:"Vous avez une idée ? Envoyez-nous une photo, on étudie toute demande. Voici un exemple déjà réalisé."},
+  demande:{t:"Demandez vos réalisations", d:"Vous avez une idée ? Envoyez-nous une photo, on étudie toute demande. La moto est un exemple déjà réalisé."},
   divers:{t:"Divers", d:"Nos créations qui sortent de l'ordinaire. Une autre idée ? Demandez-nous, on étudie toute demande."},
   valentin:{t:"Saint-Valentin", d:"En bois ou en ardoise, avec vos prénoms et vos mots si vous le souhaitez. Commandez avant le "+SHOP.dateLimite+"."},
   boules:{t:"Noël", d:"Boules à suspendre (cordon de couleur aléatoire) et sapin 3D à poser.", lot:"Boules de Noël : 5 € l'unité, 8 € les 2, 10 € les 3", lotd:"La remise se calcule toute seule dans le panier, en mélangeant tous les modèles."},
@@ -1663,7 +1680,7 @@ function renderGrid(){
 function cardHTML(p){ {
     const inCart = cart.some(l=>l.id===p.id);
     const pic = p.id==="mp-creer" ? mpCardSVG() : p.shape && !p.img ? `<img src="${shapeThumb(p.shape)}" alt="${p.name} en inox">` : p.plaque&&PRESETS[p.plaque]&&!p.img ? apercuSVG(presetCfg(p.plaque),true) : p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy">` : p.svg;
-    const btn = p.devis ? `<a class="add wedbtn" data-formule="${p.devis}" href="#" style="display:inline-flex;align-items:center;text-decoration:none">Devis gratuit</a>` : p.soon ? `<button type="button" class="add" disabled style="opacity:.55;cursor:not-allowed">Bientôt disponible</button>` : p.cat==="marque-pages" ? `<button type="button" class="add" data-mp="${p.id}">Personnaliser</button>` : p.cat==="valentin" ? `<button type="button" class="add" data-pk="${p.id}">Personnaliser</button>` : p.id==="simple" ? `<button type="button" class="add" data-boule>Personnaliser</button>` : p.plaque ? `<a class="add" href="#plaque" data-modele="${p.plaque===true?"photo":p.plaque}" style="display:inline-flex;align-items:center;text-decoration:none">Composer</a>` : p.shape ? `<button type="button" class="add" data-design="${p.shape}">Personnaliser</button>` : p.giftcard ? `<button type="button" class="add" data-gift>Choisir le montant</button>`
+    const btn = p.devis ? `<a class="add wedbtn" data-formule="${p.devis}" href="#" style="display:inline-flex;align-items:center;text-decoration:none">Devis gratuit</a>` : p.soon ? `<button type="button" class="add" disabled style="opacity:.55;cursor:not-allowed">Bientôt disponible</button>` : p.cat==="marque-pages" ? `<button type="button" class="add" data-mp="${p.id}">Personnaliser</button>` : p.cat==="valentin" ? `<button type="button" class="add" data-pk="${p.id}">Personnaliser</button>` : p.objet ? `<button type="button" class="add" data-objet>Personnaliser</button>` : p.id==="simple" ? `<button type="button" class="add" data-boule>Personnaliser</button>` : p.plaque ? `<a class="add" href="#plaque" data-modele="${p.plaque===true?"photo":p.plaque}" style="display:inline-flex;align-items:center;text-decoration:none">Composer</a>` : p.shape ? `<button type="button" class="add" data-design="${p.shape}">Personnaliser</button>` : p.giftcard ? `<button type="button" class="add" data-gift>Choisir le montant</button>`
       : `<button type="button" class="add${inCart?" done":""}" data-add="${p.id}">${inCart?"Ajouté ✓":"Ajouter"}</button>`;
     const badge = p.id==="i-coeur" && new Date()<new Date(2027,1,14) ? `<span class="badge">Idée Saint-Valentin</span>` : p.soon ? `<span class="badge">Bientôt disponible</span>` : p.plaque ? `<span class="badge">Nouveau</span>` : p.shape ? `<span class="badge">Photo ou texte</span>` : p.giftcard ? `<span class="badge">Montant libre</span>` : p.perso ? `<span class="badge">${p.swapYear?"Année ou prénom":p.optional?"Personnalisable":"Prénom gravé"}</span>` : "";
     return `<article class="card"><div class="pic wm${p.img?" photo":""}">${pic}${p.shape&&!p.img?`<span class="dessin">Aperçu dessiné</span>`:""}</div><div class="body">${badge}
@@ -1682,6 +1699,7 @@ $("#grid").addEventListener("click",e=>{
     save(); renderAll(); toast("4 dessous de verre au panier : composez votre plaque"); setModele("photo"); $("#plaque").scrollIntoView({block:"start"}); return; }
   const a=e.target.closest("[data-add]"); if(a) return addToCart(a.dataset.add);
   if(e.target.closest("[data-boule]")) return openBoule();
+  if(e.target.closest("[data-objet]")) return openObjet();
   { const k=e.target.closest("[data-pk]"); if(k) return openPack(k.dataset.pk); }
   if(e.target.closest("[data-gift]")) return openGift();
   { const m=e.target.closest("[data-mp]"); if(m) return openMP(m.dataset.mp); }
@@ -2229,6 +2247,32 @@ $("#pkAdd").addEventListener("click",()=>{
   save(); renderAll(); $("#pkDlg").close(); openCart();
 });
 if(document.fonts) ["Kaushan Script","Dancing Script","Pacifico"].forEach(f=>document.fonts.load(`40px "${f}"`).then(()=>{ if($("#pkDlg").open) renderPack(); }).catch(()=>{}));
+
+/* ===== vehicule en bois d'apres photo ===== */
+const OBJ_TEXTE = 2;   // supplément texte gravé sur le socle
+const prixObjet = () => byId("moto-bois").price + ($("#objTxt").value.trim()?OBJ_TEXTE:0);
+let OBJ = {photo:null, url:null};
+function openObjet(){
+  if(OBJ.url) URL.revokeObjectURL(OBJ.url); OBJ={photo:null,url:null};
+  $("#objPhoto").value=""; $("#objTxt").value=""; $("#objVue").hidden=true; $("#objVue").removeAttribute("src"); $("#objLab").textContent="Choisir une photo"; $("#objErr").hidden=true;
+  $("#objPrix").textContent=eur(prixObjet());
+  const d=$("#objDlg"); if(d.showModal) d.showModal(); else d.setAttribute("open",""); d.scrollTop=0;
+}
+$("#objPhoto").addEventListener("change",e=>{ const f=e.target.files[0]; if(!f) return; if(OBJ.url) URL.revokeObjectURL(OBJ.url); OBJ={photo:f,url:URL.createObjectURL(f)}; $("#objVue").src=OBJ.url; $("#objVue").hidden=false; $("#objLab").textContent="Changer de photo"; $("#objErr").hidden=true; });
+$("#objVue").addEventListener("error",()=>{ if(!OBJ.photo) return; OBJ.photo=null; $("#objVue").hidden=true; $("#objLab").textContent="Choisir une photo"; $("#objErr").textContent="Cette photo ne s'ouvre pas ici. Essayez une image JPG ou PNG."; $("#objErr").hidden=false; });
+$("#objTxt").addEventListener("input",()=>{ $("#objPrix").textContent=eur(prixObjet()); });
+$("#objDlg").addEventListener("click",e=>{ if(e.target.id==="objDlg") e.target.close(); });
+$("#objDlg .wedbtn").addEventListener("click",()=>$("#objDlg").close());
+$("#objAdd").addEventListener("click",async()=>{
+  if(!OBJ.photo){ $("#objErr").textContent="Ajoutez d'abord votre photo."; $("#objErr").hidden=false; return; }
+  const p=byId("moto-bois"), txt=$("#objTxt").value.trim(), uid="o"+Date.now(); let thumb=p.img;
+  $("#objAdd").disabled=true;
+  try{ thumb=await photoToDataURL(OBJ.photo,160,.75); }catch(e){}
+  $("#objAdd").disabled=false;
+  PHOTOS[uid]=[OBJ.photo];
+  cart.push({custom:true, uid, qty:1, price:prixObjet(), label:"Véhicule en bois d'après photo", desc:"Tilleul, environ 12 cm de long. Socle : "+(txt?`« ${txt} » (+ ${eur(OBJ_TEXTE)})`:"sans texte"), thumb, photo:true});
+  save(); renderAll(); $("#objDlg").close(); openCart();
+});
 
 /* ===== carte cadeau ===== */
 const GIFT_PRESETS = [10,20,30,50];
